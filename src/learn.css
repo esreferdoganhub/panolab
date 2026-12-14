@@ -1,0 +1,21 @@
+/* ---------- Öğren: rehberli görevler ---------- */
+.learn-next { background: #000; color: #fff; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin-bottom: 16px; }
+.learn-next h3 { font-size: 24px; } .learn-next p { color: #c8c8c8; max-width: 70ch; }
+.learn-next .btn { background: #fff; color: #000; border-color: #fff; margin-top: 6px; } .learn-next .btn:hover { background: transparent; color: #fff; }
+.learn-next .lvl { background: var(--brand); color: #000; }
+.learn-sec { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+.learn-sec summary { display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; list-style: none; font-size: 15px; }
+.learn-sec summary::-webkit-details-marker { display: none; }
+.learn-sec summary b { font: 800 18px var(--f-disp); flex: 1; } .learn-n { font: 700 11px var(--f-mono); color: var(--brand); text-transform: uppercase; letter-spacing: .06em; }
+.learn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; padding: 11px 16px; border: 0; border-top: 1px solid var(--line); background: none; cursor: pointer; }
+.learn-row:hover { background: var(--hover); } .learn-row.done b::after { content: ' ✓'; color: var(--ok); }
+.lr-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .lr-main b { font-size: 15px; }
+.learn-row .stars { color: var(--brand); letter-spacing: 2px; white-space: nowrap; }
+/* laboratuvardaki görev çubuğu */
+.learn-bar { background: var(--panel); border-bottom: 3px solid var(--brand); padding: 10px 14px; display: grid; gap: 6px; max-height: 38vh; overflow: auto; }
+.lb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; } .lb-btns { display: flex; gap: 6px; }
+.lb-goal { font-size: 14px; }
+.lb-steps { margin: 0; padding-left: 22px; display: grid; gap: 2px; font-size: 13.5px; color: var(--muted); }
+.lb-steps li.cur { color: var(--ink); font-weight: 700; } .lb-steps li.ok { color: var(--ok); } .lb-steps li.ok::marker { content: '✓ '; }
+.lb-hint { background: var(--accent-soft); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+.lb-done { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--ok-soft); border-radius: 6px; padding: 8px 10px; }

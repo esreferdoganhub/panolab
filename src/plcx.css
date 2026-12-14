@@ -1,0 +1,242 @@
+/* PLC süreç sahneleri stilleri */
+.plcx-pick { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.plcx-pick .field { flex: 1 1 260px; min-width: 0; }
+.plcx-pick select, .plcx-pick .btn { min-height: 40px; }
+.plcx-h { font-size: 16px; margin-top: 6px; }
+.iobtn.sens { cursor: default; touch-action: auto; border-left: 3px solid var(--neu); }
+
+.plcx-scene { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.plcx-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.plcx-bar .btn { min-height: 38px; }
+.plcx-done { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; margin-left: auto; font-size: 14px; cursor: pointer; }
+.plcx-done input { width: 20px; height: 20px; accent-color: var(--ok); }
+.plcx-stage { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.plcx-view { flex: 1 1 360px; min-width: 0; max-width: 640px; }
+.plcx-svgwrap { border: 1px solid var(--line); border-radius: var(--r); background: var(--sheet); touch-action: manipulation; user-select: none; -webkit-user-select: none; overflow: hidden; }
+.plcx-svg { display: block; width: 100%; height: auto; }
+
+/* sahne çizimi: yalnızca tema değişkenleri */
+.plcx-svg .ln { stroke: var(--ink); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+.plcx-svg .tx { font: 600 18px var(--f-body); fill: var(--ink); }
+.plcx-svg .tx.mu { fill: var(--muted); font-weight: 500; }
+.plcx-svg .tx.big { font: 700 30px var(--f-mono); }
+.plcx-svg .tx.bold { font-weight: 700; }
+.plcx-svg .wlk { fill: var(--panel); }
+.plcx-svg .rd { fill: var(--line); }
+.plcx-svg .dash { stroke: var(--sheet); stroke-width: 3; stroke-dasharray: 14 12; }
+.plcx-svg .zb { fill: var(--sheet); }
+.plcx-svg .cr0 { fill: var(--neu); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-svg .cr1 { fill: var(--live); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-svg .cr2 { fill: var(--warn); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-svg .wh { fill: var(--ink); }
+.plcx-svg .hd { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+.plcx-svg .lp { fill: var(--lc); opacity: .22; stroke: var(--ink); stroke-width: 1.8; }
+.plcx-svg .lp.on { opacity: 1; filter: drop-shadow(0 0 5px var(--lc)); }
+.plcx-svg .pd { fill: var(--ink); }
+.plcx-svg .pdl { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
+.plcx-svg .wl { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+.plcx-svg .ins { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+.plcx-svg .dr { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2.5; }
+.plcx-svg .dl { stroke: var(--muted); stroke-width: 1.5; }
+.plcx-svg .s { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.2; }
+.plcx-svg .sheetb { fill: var(--panel); stroke: var(--ink); stroke-width: 2.2; }
+.plcx-svg .ls { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.plcx-svg .ls.on { fill: var(--ok); }
+.plcx-svg .ls.bad { fill: var(--bad); }
+.plcx-svg .beam { stroke: var(--ok); stroke-width: 2.5; stroke-dasharray: 5 5; }
+.plcx-svg .beam.hot { stroke: var(--bad); stroke-dasharray: none; }
+.plcx-svg .bx { fill: var(--warn); stroke: var(--ink); stroke-width: 2; }
+.plcx-svg .bx.tall { fill: var(--live); }
+.plcx-svg .bxt { fill: var(--ink); opacity: .35; }
+.plcx-svg .bin { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+.plcx-svg .tk { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.plcx-svg .pp { fill: none; stroke: var(--muted); stroke-width: 8; stroke-linejoin: round; }
+.plcx-svg .pp.fl { stroke: var(--neu); stroke-width: 6; stroke-dasharray: 9 7; }
+.plcx-svg .pp.pb.fl { stroke: var(--flow); }
+.plcx-svg .vl { fill: var(--sheet); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+.plcx-svg .vl.on { fill: var(--ok); }
+.plcx-svg .liqA { fill: var(--neu); opacity: .85; }
+.plcx-svg .liqB { fill: var(--flow); opacity: .9; }
+.plcx-svg .liqM { fill: var(--live); }
+.plcx-svg .rod { fill: var(--muted); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-svg .face { fill: var(--ink); }
+.plcx-svg .bt { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2.2; }
+.plcx-svg .lm { stroke: var(--muted); stroke-width: 2; }
+.plcx-svg .rl { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-svg .bl { fill: var(--ink); opacity: .7; }
+.plcx-svg .hub { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-svg .wr { fill: none; stroke: var(--line); stroke-width: 3; stroke-linejoin: round; }
+.plcx-svg .stp { fill: var(--sheet); stroke: var(--line); stroke-width: 2; }
+.plcx-svg .stp.on { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 3; }
+.plcx-svg .hit { fill: transparent; cursor: pointer; }
+.plcx-svg .sb .cap { stroke: var(--ink); stroke-width: 2.5; }
+.plcx-svg .sb.ok .cap { fill: var(--ok); }
+.plcx-svg .sb.bad .cap { fill: var(--bad); }
+.plcx-svg .sb.no .cap { fill: var(--neu); }
+.plcx-svg .sb.dn .cap { stroke: var(--accent); stroke-width: 5; }
+.plcx-svg .sb:hover .cap, .plcx-svg .ab:hover .cap { stroke: var(--accent); }
+.plcx-svg .ab .cap { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.plcx-svg .ab.on .cap { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.plcx-svg .ab, .plcx-svg .sb { cursor: pointer; }
+
+/* sanal operatör paneli (HMI) */
+.plcx-hmi { flex: 1 1 260px; max-width: 340px; min-width: 250px; background: var(--lcd); color: var(--lcd-ink); border: 5px solid var(--ink); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.plcx-hhead { font: 700 13px var(--f-mono); letter-spacing: .12em; border-bottom: 2px solid var(--lcd-ink); padding-bottom: 6px; }
+.plcx-hstatus { font: 700 18px var(--f-mono); padding: 8px; border: 2px solid var(--lcd-ink); border-radius: 6px; text-align: center; }
+.plcx-hstatus.on { background: var(--lcd-ink); color: var(--lcd); }
+.plcx-hlamps { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.plcx-hlamp { display: inline-flex; align-items: center; gap: 8px; font: 600 14px var(--f-body); }
+.plcx-hlamp .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--lcd-ink); background: transparent; }
+.plcx-hlamp.on .dot { background: var(--lc); box-shadow: 0 0 10px var(--lc); }
+.plcx-hcount .cnum { font: 700 14px var(--f-mono); display: flex; align-items: baseline; gap: 2px; }
+.plcx-hcount .cnum b { font-size: 34px; }
+.plcx-hcount .cbar { height: 12px; border: 2px solid var(--lcd-ink); border-radius: 6px; overflow: hidden; margin-top: 4px; }
+.plcx-hcount .cbar i { display: block; height: 100%; width: 0; background: var(--lcd-ink); }
+.plcx-hbtns { display: flex; gap: 8px; }
+.plcx-hbtn { flex: 1; min-height: 56px; font: 700 16px var(--f-mono); letter-spacing: .06em; border: 3px solid var(--ink); border-radius: 8px; color: var(--accent-ink); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.plcx-hbtn.ok { background: var(--ok); } .plcx-hbtn.bad { background: var(--bad); } .plcx-hbtn.no { background: var(--neu); }
+.plcx-hbtn.dn { transform: translateY(2px); filter: brightness(.8); outline: 3px solid var(--lcd-ink); }
+.plcx-map { width: 100%; border-collapse: collapse; font-size: 13px; }
+.plcx-map caption { text-align: left; font: 700 12px var(--f-mono); letter-spacing: .06em; padding-bottom: 4px; }
+.plcx-map th, .plcx-map td { padding: 4px 6px; border-top: 1px solid var(--lcd-ink); text-align: left; }
+.plcx-map th { font-size: 12px; }
+.plcx-map .arr { text-align: center; font-weight: 700; }
+.plcx-map .mono { font-family: var(--f-mono); }
+
+/* bilgi sekmeleri */
+.plcx-info { border: 1px solid var(--line); border-radius: var(--r); background: var(--sheet); min-width: 0; }
+.plcx-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 6px; }
+.plcx-tab { min-height: 40px; padding: 6px 12px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; font-weight: 500; color: var(--muted); }
+.plcx-tab:hover { color: var(--ink); }
+.plcx-tab.on { border-bottom-color: var(--accent); color: var(--ink); font-weight: 700; }
+.plcx-info > :not(.plcx-tabs) { margin: 12px; }
+.plcx-tablewrap { overflow-x: auto; }
+.plcx-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.plcx-tbl th, .plcx-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.plcx-tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.plcx-tbl .sec td { background: var(--accent-soft); font-weight: 600; }
+.plcx-tbl .mono { font-family: var(--f-mono); white-space: nowrap; }
+.plcx-steps { padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.5; }
+
+/* giriş kartları */
+.plcx-intro { display: flex; flex-direction: column; gap: 14px; }
+.plcx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.plcx-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--sheet); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.plcx-card h3 { font-size: 18px; }
+.plcx-card p { font-size: 14.5px; line-height: 1.5; }
+.plcx-ill { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.plcx-isvg { display: block; width: 100%; height: auto; }
+.plcx-isvg .ln { stroke: var(--ink); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+.plcx-isvg .ct line { stroke: var(--ink); stroke-width: 2.2; }
+.plcx-isvg .tx { font: 600 13px var(--f-body); fill: var(--ink); }
+.plcx-isvg .ibx { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.plcx-isvg .scr { fill: var(--lcd); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-isvg .okb .ibx { fill: var(--ok); } .plcx-isvg .okb .tx { fill: var(--accent-ink); }
+.plcx-isvg .badb .ibx { fill: var(--bad); } .plcx-isvg .badb .tx { fill: var(--accent-ink); }
+.plcx-isvg .lp { fill: var(--lc); stroke: var(--ink); stroke-width: 1.5; }
+.plcx-scan .ibx { animation: plcx-hl 3s infinite; }
+.plcx-scan g:nth-child(2) .ibx { animation-delay: 1s; } .plcx-scan g:nth-child(3) .ibx { animation-delay: 2s; }
+@keyframes plcx-hl { 0%, 28% { fill: var(--ok-soft); stroke: var(--ok); } 34%, 100% { fill: var(--sheet); stroke: var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .plcx-scan .ibx { animation: none; } }
+
+@media (max-width: 760px) {
+  .plc.plcx-sc .plc-main { order: 1; } .plc.plcx-sc .plc-io { order: 2; border-bottom: 0; border-top: 1px solid var(--line); } .plc.plcx-sc .plc-side { order: 3; }
+  .plcx-view { flex-basis: 100%; max-width: none; }
+  .plcx-hmi { max-width: none; flex-basis: 100%; }
+  .plcx-done { margin-left: 0; }
+  .plcx-info > :not(.plcx-tabs) { margin: 10px; }
+}
+
+/* ---- PLC: Şema ve Görsel pano ---- */
+.plcv-tabs{align-self:flex-start;margin-top:2px}
+.pv-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pv-svg{width:100%;height:auto;display:block;max-width:1100px;border:1px solid var(--line);border-radius:var(--r);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pv-note{margin:0}
+/* şema */
+.pv-schema{background:var(--sheet)}
+.pv-schema .sheet{fill:var(--sheet);stroke:var(--line)}
+.pv-schema .sw{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pv-schema .sw.p24{stroke:#d32f2f}.pv-schema .sw.p0{stroke:#1565c0}
+.pv-schema .st{font:600 11.5px var(--f-body);fill:var(--ink)}.pv-schema .st.mu{fill:var(--muted);font-weight:500}.pv-schema .st.sm{font-size:10px}.pv-schema .st.b{font-weight:800}.pv-schema .st.big{font:800 24px var(--f-disp)}.pv-schema .st.tag{font:700 12px var(--f-mono)}.pv-schema .st.p24t{fill:#d32f2f}.pv-schema .st.p0t{fill:#1565c0}
+.pv-schema .sd{fill:var(--ink)}.pv-schema .sterm{fill:var(--sheet);stroke:var(--ink);stroke-width:1.6}
+.pv-schema .spsu,.pv-schema .splc{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+.pv-schema .srun{fill:#999}.pv-schema .srun.on{fill:#2e9e4f;filter:drop-shadow(0 0 4px #2e9e4f)}
+.pv-schema .sled{fill:#c9c9c9;stroke:var(--ink);stroke-width:1}.pv-schema .sled.on{fill:#2e9e4f;filter:drop-shadow(0 0 4px #2e9e4f)}
+.pv-schema .blade{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.pv-schema .sin .bc,.pv-schema .sout .bc{display:none}.pv-schema .cl .bc{display:inline}.pv-schema .cl .bo{display:none}
+.pv-schema .act{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 2}.pv-schema .sin.down .act{stroke:var(--ink)}
+.pv-schema .sin .hit{fill:transparent;cursor:pointer}.pv-schema .sin:not([data-in]) .hit{cursor:default}
+.pv-schema .sensb{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 3}
+.pv-schema .sin.on .w1,.pv-schema .sin.on .w2{stroke:#e53935;stroke-width:2.6}
+.pv-schema .sout.on .w1,.pv-schema .sout.on .w2,.pv-schema .sout.on .w3{stroke:#fb8c00;stroke-width:2.6}
+.pv-schema .lampc{fill:var(--sheet);stroke:var(--ink);stroke-width:1.8}.pv-schema .lampx{stroke:var(--ink);stroke-width:1.6}
+.pv-schema .sout.on .lampc{fill:var(--lc);filter:drop-shadow(0 0 8px var(--lc))}
+.pv-schema .coil{fill:var(--sheet);stroke:var(--ink);stroke-width:1.8}.pv-schema .sout.on .coil{fill:#ffe0b2}
+.pv-schema .armm{stroke:var(--ink);stroke-width:1.5;opacity:0}.pv-schema .sout.on .armm{opacity:1}
+/* görsel pano */
+.pv-visual{background:#e9ecef}
+.pv-visual .pvplate{fill:#e9ecef;stroke:#b9bfc6;stroke-width:1.5}
+.pv-visual .pvbar{fill:#b87333;stroke:#6d4320;stroke-width:1}.pv-visual .pvbl{font:700 10px var(--f-mono);text-anchor:start}.pv-visual .pvbl.p{fill:#d32f2f}.pv-visual .pvbl.m{fill:#1565c0}
+.pv-visual .pvrail{fill:#cfd3d7;stroke:#9aa0a6}
+.pv-visual .pvo{fill:none;stroke:rgba(0,0,0,.42);stroke-width:5.6;stroke-linecap:round;stroke-linejoin:round}
+.pv-visual .pvc{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.pv-visual .pvf{fill:none;stroke:transparent;stroke-width:1.5;stroke-dasharray:5 7}
+.pv-visual .pvw.live .pvf{stroke:rgba(255,255,255,.9);animation:pvflow .7s linear infinite}
+@keyframes pvflow{to{stroke-dashoffset:-12}}
+.pv-visual .pvsh2{fill:rgba(0,0,0,.22)}
+.pv-visual .pvbody{fill:url(#g-body-gri);stroke:#6b7077}.pv-visual .pvpsu{fill:url(#g-body-ant);stroke:#222}
+.pv-visual .pvblk{fill:url(#g-block-ant);stroke:#000;stroke-width:.8}
+.pv-visual .pvplt{fill:url(#g-plate-gri);stroke:#8b9097;stroke-width:.6}
+.pv-visual .pvmod{fill:url(#g-lid);stroke:#6b7077;stroke-width:1.2}
+.pv-visual .pvsh{fill:rgba(0,0,0,.4)}.pv-visual .pvsc{fill:url(#g-screw);stroke:#555;stroke-width:.6}.pv-visual .pvsl{stroke:#2a2c30;stroke-width:1.3;fill:none}
+.pv-visual .pvn{font:700 7.5px var(--f-mono);fill:#e9ecef}
+.pv-visual .pvin .pvn,.pv-visual .pvout .pvn{fill:#22262b}
+.pv-visual .pvt{font:600 8px var(--f-body);fill:#22262b;text-anchor:middle}.pv-visual .pvt.b{font-weight:800;font-size:10px}.pv-visual .pvt.lg{font:800 20px var(--f-disp)}.pv-visual .pvt.s{font-size:6.5px;fill:#555}
+.pv-visual .pvled{fill:#6b7077;stroke:#222;stroke-width:.6}
+.pv-visual .pvled.ok{fill:#35d46b}.pv-visual .pvled.in.on,.pv-visual .pvled.run.on{fill:#35d46b;filter:drop-shadow(0 0 3px #35d46b)}
+.pv-visual .pvled.out.on,.pv-visual .pvled.stop.on{fill:#ffb020;filter:drop-shadow(0 0 3px #ffb020)}
+.pv-visual .pvled.err{fill:#6d3030}
+.pv-visual .pvtag{font:700 10px var(--f-mono);fill:#1d1f22;text-anchor:middle}.pv-visual .pvtag.s{font:500 8.5px var(--f-body);fill:#555}
+.pv-visual .pvz{font:700 9px var(--f-mono);fill:#8e959c;letter-spacing:.1em}
+.pv-visual .pvin{cursor:pointer}.pv-visual .pvin.sensor{cursor:default}
+.pv-visual .pvring{fill:#9aa0a6;stroke:#555}
+.pv-visual .pvhead{stroke:rgba(0,0,0,.4);stroke-width:1.2}.pv-visual .pvhead.green{fill:#2e9e4f}.pv-visual .pvhead.red{fill:#d32f2f}.pv-visual .pvhead.sel{fill:#2a2c30}
+.pv-visual .pvhl{fill:rgba(255,255,255,.42)}.pv-visual .pvmark{stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.pv-visual .pvin.down .pvhead,.pv-visual .pvin.down .pvhl,.pv-visual .pvin.down .pvmark{transform:translateY(1.6px)}
+.pv-visual .pvin.down .pvhead{filter:brightness(.72)}
+.pv-visual .pvsens{fill:#d9a441;stroke:#7a5a1c}.pv-visual .pvthr{stroke:rgba(0,0,0,.35);stroke-width:1}
+.pv-visual .pvled.sens{fill:#6b7077}.pv-visual .pvin.on .pvled.sens{fill:#ffe45c;filter:drop-shadow(0 0 4px #ffd400)}
+.pv-visual .pvbz{fill:url(#g-chrome);stroke:#4d5258}.pv-visual .pvbzi{fill:#14161a}.pv-visual .pvout.on .pvbzi{fill:var(--lc)}
+.pv-visual .pvhalo,.pv-visual .pvln{opacity:0;pointer-events:none;transition:opacity .15s}.pv-visual .pvout.on .pvhalo,.pv-visual .pvout.on .pvln{opacity:1}
+.pv-visual .pvspec{fill:rgba(255,255,255,.5)}.pv-visual .pvdot{fill:rgba(255,255,255,.9)}
+.pv-visual .pvrays{fill:none;stroke:var(--lc);stroke-width:2.2;stroke-linecap:round;opacity:0}.pv-visual .pvout.on .pvrays{opacity:.8}
+.pv-visual .pvcoil{fill:url(#g-body-ant);stroke:#111}.pv-visual .pvwin{fill:url(#g-glass)}
+.pv-visual .pvarm{font:700 11px var(--f-mono);fill:#9aa1a8;text-anchor:middle}.pv-visual .pvarm.on{display:none;fill:#fff}
+.pv-visual .pvout.on .pvarm.on{display:inline}.pv-visual .pvout.on .pvarm:not(.on){display:none}.pv-visual .pvout.on .pvwin{fill:#2b9a45}
+
+/* PLC gövdesi: CPU 8DI/6DQ, AC/DC/RLY (üst/alt klemens şeritleri, led matrisi) */
+.pv-visual .pvbody{fill:url(#g-plc);stroke:#1f2a30;stroke-width:1.2}
+.pv-visual .pvhi{stroke:rgba(255,255,255,.28);stroke-width:2;stroke-linecap:round;fill:none}
+.pv-visual .pvstrip{fill:url(#g-plcs);stroke:#161d21;stroke-width:1}
+.pv-visual .pvcav{fill:#0b0e10}
+.pv-visual .pvrec{fill:#101417;stroke:#000;stroke-width:.8}
+.pv-visual .pvn{font:600 9px var(--f-mono);fill:#e6edf1}
+.pv-visual .pvn2{font:700 7.5px var(--f-mono);fill:#22262b}
+.pv-visual .pvcap{font:600 9px var(--f-body);fill:#cfdbe2}.pv-visual .pvcap.l{text-anchor:start}.pv-visual .pvcap.b{font-weight:800;font-size:11px;fill:#fff}
+.pv-visual .pvbig{font:800 42px var(--f-disp);fill:#fff;letter-spacing:.02em}
+.pv-visual .pvled.di,.pv-visual .pvled.dq,.pv-visual .pvled.run,.pv-visual .pvled.stop,.pv-visual .pvled.err{fill:#1f2a30;stroke:#10171b;stroke-width:.8}
+.pv-visual .pvled.di.on{fill:#35d46b;filter:drop-shadow(0 0 4px #35d46b)}
+.pv-visual .pvled.dq.on{fill:#ffb020;filter:drop-shadow(0 0 4px #ffb020)}
+.pv-visual .pvled.run.on{fill:#35d46b;filter:drop-shadow(0 0 4px #35d46b)}
+.pv-visual .pvled.stop.on{fill:#ffb020;filter:drop-shadow(0 0 4px #ffb020)}
+.pv-visual .pvport{fill:#1b2429;stroke:#0c1114}.pv-visual .pvport.in{fill:#0b0f11;stroke:#000}
+.pv-visual .pvled.lan{fill:#6b7077}.pv-visual .pvled.lan.on{fill:#35d46b}
+.pv-visual .pvfer rect{fill:#fff;stroke:#7d848b;stroke-width:.8}.pv-visual .pvfer text{font:700 9px var(--f-mono);fill:#111}
+.pv-visual .pvarrow{fill:var(--ink)}.pv-visual .pvz2{font:700 10px var(--f-mono);fill:#333}
+.pv-visual .pvpey{fill:none;stroke:#f1cf1b;stroke-width:3.2;stroke-dasharray:6 6;stroke-linecap:butt}
+.pv-visual .pvsc{fill:url(#g-screw)}
+.pv-schema .sw.ac{stroke:var(--ink)}.pv-schema .sarrow{fill:var(--ink)}
+
+
+/* PLC Pano sekmesi */
+.plc-pano-box{position:relative;height:min(78vh,780px);min-height:460px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-width:1100px}

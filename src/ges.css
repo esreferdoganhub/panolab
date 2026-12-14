@@ -1,0 +1,164 @@
+/* GES modülü stilleri — yalnızca .ges- önekli sınıflar */
+.ges-tabs button { min-height: 38px; }
+.ges-labwrap, .ges-lesson { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ges-val { font-family: var(--f-mono); }
+.ges-mono { font-family: var(--f-mono); }
+.ges-bad { color: var(--bad); fill: var(--bad); }
+.ges-ok { color: var(--ok); fill: var(--ok); }
+
+/* --- ders --- */
+.ges-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.ges-step { min-width: 40px; height: 40px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; cursor: pointer; font: 600 15px var(--f-mono); }
+.ges-step:hover { border-color: var(--accent); }
+.ges-step.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ges-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ges-card h3 { font-size: 26px; }
+.ges-card p, .ges-card li { font-size: 15.5px; line-height: 1.55; margin: 0; }
+.ges-kicker { font: 600 12px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--brand); }
+.ges-nav { gap: 10px; }
+.ges-nav .btn { min-height: 40px; }
+.ges-defs { display: flex; flex-direction: column; gap: 8px; }
+.ges-def { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; align-items: center; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+.ges-sym { font: 700 18px var(--f-mono); color: var(--brand); }
+.ges-def .ges-val { font-weight: 700; font-size: 16px; white-space: nowrap; }
+.ges-widget { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ges-calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.ges-calc > div { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font-size: 13px; color: var(--muted); }
+.ges-calc b { font: 700 20px var(--f-mono); color: var(--ink); }
+.ges-calc > .ges-c-voc { color: var(--bad); } .ges-calc > .ges-c-vmp { color: var(--neu); } .ges-calc > .ges-c-voc b, .ges-calc > .ges-c-vmp b { color: inherit; }
+.ges-calc .ges-bad { color: var(--bad); }
+.ges-formula { font: 600 17px var(--f-mono); background: var(--sheet); border: 1px dashed var(--line); border-radius: 6px; padding: 10px 14px; overflow-wrap: anywhere; }
+.ges-note { background: var(--accent-soft); border-left: 3px solid var(--brand); border-radius: 4px; padding: 10px 14px; font-size: 14px; }
+.ges-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.ges-warn li::marker { color: var(--bad); }
+.ges-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.ges-item { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.ges-item p { margin-top: 4px !important; font-size: 13.5px !important; }
+.ges-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.ges-rules > div { background: var(--sheet); border: 1px solid var(--line); border-left: 3px solid var(--brand); border-radius: 6px; padding: 8px 12px; }
+.ges-rules p { margin: 2px 0 0 !important; }
+.ges-curve { min-width: 0; }
+.ges-range { padding: 0 !important; border: 0 !important; background: none !important; height: 36px; accent-color: var(--brand); cursor: pointer; }
+
+/* --- laboratuvar --- */
+.ges-ctl { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.ges-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ges-sliders .field > span { text-transform: none; letter-spacing: 0; font-size: 13.5px; }
+.ges-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ges-chips .chip-btn { min-height: 36px; }
+.ges-strs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.ges-strctl { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.ges-strctl .seg { flex-wrap: wrap; }
+.ges-strctl .seg button { min-height: 36px; padding: 5px 10px; }
+.ges-step-btn { width: 40px; height: 40px; font-size: 20px; }
+.ges-tgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.ges-tg { min-height: 48px; border: 2px solid var(--line); background: var(--panel); border-radius: 8px; cursor: pointer; padding: 6px 10px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; font-size: 13px; line-height: 1.25; }
+.ges-tg b { font: 700 14px var(--f-mono); }
+.ges-tg.on { border-color: var(--ok); } .ges-tg.on b { color: var(--ok); }
+.ges-tg.off { border-color: var(--bad); background: var(--bad-soft); } .ges-tg.off b { color: var(--bad); }
+.ges-tg:hover { filter: brightness(1.04); }
+.ges-lab { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ges-left, .ges-right { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ges-diagram { background: var(--sheet); border: 1px solid var(--line); border-radius: var(--r); padding: 6px; }
+.ges-svg { display: block; width: 100%; height: auto; max-width: 420px; margin: 0 auto; font-family: var(--f-body); }
+.ges-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ges-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.ges-sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+.ges-sw.p { background: var(--bad); } .ges-sw.n { background: var(--live); } .ges-sw.l { background: var(--brand); } .ges-sw.nn { background: var(--neu); }
+.ges-sw.f { background: repeating-linear-gradient(90deg, var(--flow) 0 4px, transparent 4px 8px); height: 4px; }
+.ges-sw.d { background: var(--muted); opacity: .35; }
+@media (max-width: 860px) { .ges-lab { grid-template-columns: minmax(0, 1fr); } .ges-sliders { grid-template-columns: 1fr; } .ges-card { padding: 14px; } .ges-card h3 { font-size: 22px; } }
+
+/* SVG parçaları */
+.ges-t { font-size: 14px; fill: var(--ink); } .ges-b { font-weight: 700; }
+.ges-tm { font: 13.5px var(--f-mono); fill: var(--ink); }
+.ges-ts { font-size: 13px; fill: var(--muted); }
+.ges-big { font-size: 16px; }
+text.ges-ok { fill: var(--ok); font-size: 13px; font-weight: 700; } text.ges-bad { fill: var(--bad); font-size: 13px; font-weight: 700; }
+.ges-w { stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.ges-w-p { stroke: var(--bad); } .ges-w-n { stroke: var(--live); } .ges-w-l { stroke: var(--brand); } .ges-w-nn { stroke: var(--neu); }
+.ges-dead { opacity: .3; }
+.ges-flow { stroke: var(--flow); stroke-width: 3; stroke-dasharray: 3 10; stroke-linecap: round; animation: ges-dash 0.7s linear infinite; }
+.ges-flow { filter: brightness(1.1); }
+@keyframes ges-dash { to { stroke-dashoffset: -13; } }
+.ges-term { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.5; }
+.ges-blade { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; fill: none; } .ges-blade.open { stroke: var(--bad); }
+.ges-fuse { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.8; } .ges-fuse.blown { fill: var(--bad-soft); stroke: var(--bad); }
+.ges-thin { stroke: var(--ink); stroke-width: 1.6; fill: none; }
+.ges-spd { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.6; }
+.ges-meter { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.8; }
+.ges-grid { stroke: var(--ink); stroke-width: 1.8; fill: none; }
+.ges-pv { fill: var(--neu); stroke: var(--ink); stroke-width: 1; }
+.ges-pvl { stroke: var(--ink); stroke-width: .6; opacity: .45; }
+.ges-shade { fill: var(--ink); fill-opacity: .55; }
+.ges-inv { stroke-width: 2.4; fill: var(--sheet); stroke: var(--ink); }
+.ges-inv-run { stroke: var(--ok); fill: var(--ok-soft); } .ges-inv-wait { stroke: var(--warn); } .ges-inv-fault { stroke: var(--bad); fill: var(--bad-soft); }
+.ges-st-run { fill: var(--ok); } .ges-st-wait { fill: var(--warn); } .ges-st-fault { fill: var(--bad); }
+.ges-hit { fill: transparent; cursor: pointer; }
+.ges-hit:hover { fill: var(--hover); }
+.ges-axis { stroke: var(--muted); stroke-width: 1.2; }
+.ges-curvep { stroke: var(--brand); stroke-width: 2.6; fill: none; }
+.ges-dash { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.ges-mpp { fill: var(--flow); stroke: var(--ink); stroke-width: 1.5; }
+.ges-bar { fill: var(--accent-soft); stroke: var(--line); }
+.ges-okband { fill: var(--ok); fill-opacity: .28; }
+.ges-badband { fill: var(--bad); fill-opacity: .35; }
+.ges-dotvoc { fill: var(--bad); stroke: var(--sheet); stroke-width: 2; } .ges-dotvmp { fill: var(--neu); stroke: var(--sheet); stroke-width: 2; }
+
+/* sağ sütun */
+.ges-status { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r); border: 2px solid var(--line); background: var(--panel); font-size: 16px; flex-wrap: wrap; }
+.ges-status .ges-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+.ges-status.run { border-color: var(--ok); background: var(--ok-soft); } .ges-status.run .ges-dot { background: var(--ok); }
+.ges-status.wait { border-color: var(--warn); } .ges-status.wait .ges-dot { background: var(--warn); }
+.ges-status.fault { border-color: var(--bad); background: var(--bad-soft); } .ges-status.fault .ges-dot { background: var(--bad); }
+.ges-pac { margin-left: auto; font: 700 16px var(--f-mono); }
+.ges-explain { margin: 0; font-size: 14.5px; line-height: 1.5; }
+.ges-lcdbox { display: flex; flex-direction: column; gap: 8px; }
+.ges-lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 8px; border: 3px solid var(--ink); padding: 10px 14px; font-family: var(--f-mono); min-height: 130px; display: flex; flex-direction: column; gap: 3px; }
+.ges-lcd-top { font-weight: 700; font-size: 14px; border-bottom: 1px solid var(--lcd-ink); padding-bottom: 3px; }
+.ges-lcd-body { font-size: 16px; line-height: 1.45; flex: 1; }
+.ges-lcd-title { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.ges-lcd-dots { font-size: 13px; text-align: right; letter-spacing: 3px; }
+.ges-tblwrap { overflow-x: auto; }
+.ges-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ges-tbl th, .ges-tbl td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+.ges-tbl th:first-child { text-align: left; color: var(--muted); } .ges-tbl thead th { font-weight: 700; color: var(--ink); }
+.ges-tbl td { font-family: var(--f-mono); white-space: nowrap; }
+.ges-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.ges-totals > div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; font-size: 13px; color: var(--muted); }
+.ges-totals b { font: 700 18px var(--f-mono); color: var(--ink); }
+
+/* görev çubuğu */
+.ges-taskbar { background: var(--accent-soft); border: 2px solid var(--brand); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ges-taskbar p { margin: 0; }
+.ges-tb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ges-cond { font-weight: 600; font-size: 14px; }
+.ges-cond.met { color: var(--ok); }
+.ges-qintro { font-weight: 600; font-size: 14px; color: var(--ok); margin-bottom: 6px; }
+.ges-q { display: flex; flex-direction: column; gap: 8px; }
+.ges-q-text { margin: 0; font-weight: 600; font-size: 15px; }
+.ges-opts { display: flex; flex-direction: column; gap: 6px; }
+.ges-opt { text-align: left; min-height: 40px; white-space: normal; }
+.ges-opt.ok { background: var(--ok-soft); border-color: var(--ok); opacity: 1; }
+.ges-opt.bad { background: var(--bad-soft); border-color: var(--bad); text-decoration: line-through; }
+.ges-q-msg { font-size: 14px; } .ges-q-msg.ok { color: var(--ok); font-weight: 600; } .ges-q-msg.bad { color: var(--bad); }
+
+/* görevler */
+.ges-progress { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-size: 16px; }
+.ges-total { font: 700 22px var(--f-mono); color: var(--warn); }
+.ges-tcard { cursor: default; }
+.ges-tcard .btn { min-height: 38px; }
+.ges-stars { color: var(--warn); font-size: 18px; letter-spacing: 2px; }
+
+/* dizi tasarımı */
+.ges-design { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ges-h { font-size: 22px; }
+.ges-sum { padding: 10px 14px; border-radius: 6px; font-size: 15px; border: 2px solid var(--line); }
+.ges-sum.ok { border-color: var(--ok); background: var(--ok-soft); } .ges-sum.bad { border-color: var(--bad); background: var(--bad-soft); }
+.ges-checks { display: flex; flex-direction: column; gap: 6px; }
+.ges-check { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; background: var(--sheet); }
+.ges-check.ok { border-left-color: var(--ok); } .ges-check.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+.ges-mark { font: 700 20px var(--f-mono); } .ges-check.ok .ges-mark { color: var(--ok); } .ges-check.bad .ges-mark { color: var(--bad); }
+.ges-check .ges-mono { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) { .ges-flow { animation: none; } }

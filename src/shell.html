@@ -1,0 +1,40 @@
+<title>PanoLab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Kumanda devresi simülatörü: çiz, çalıştır, arıza bul, PLC ladder, quiz ve öğretmen araçları.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>/*CSS*/</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="8" width="16" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 2v6M13 18v6" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="12" height="6" fill="#e07800"/></svg>
+    <b>PanoLab</b><span>kumanda laboratuvarı</span>
+  </div>
+  <nav class="nav" aria-label="Bölümler">
+    <button data-go="home">Ana sayfa</button>
+    <button data-go="lab">Laboratuvar</button>
+    <button data-go="tasks">Arıza görevleri</button>
+    <button data-go="learn">Öğren</button>
+    <button data-go="plc">PLC</button>
+    <button data-go="vfd">Sürücü</button>
+    <button data-go="ges">GES</button>
+    <button data-go="quiz">Quiz</button>
+    <button data-go="teacher">Öğretmen</button>
+  </nav>
+  <div class="row header-actions">
+    <button id="sound-btn" class="btn small" type="button" aria-pressed="true">Ses açık</button>
+    <button id="settings-btn" class="btn small settings-btn" title="Norm ve antet ayarları">Norm ayarları</button>
+  </div>
+</header>
+<main>
+  <section id="view-home" class="view page home" aria-label="Ana sayfa" hidden></section>
+  <section id="view-lab" class="view lab" aria-label="Laboratuvar" hidden></section>
+  <section id="view-tasks" class="view page" aria-label="Arıza görevleri" hidden></section>
+  <section id="view-learn" class="view page learn" aria-label="Öğren" hidden></section>
+  <section id="view-plc" class="view plc" aria-label="PLC" hidden></section>
+  <section id="view-vfd" class="view page vfd" aria-label="Frekans sürücüsü" hidden></section>
+  <section id="view-ges" class="view page ges" aria-label="Güneş enerjisi" hidden></section>
+  <section id="view-quiz" class="view page" aria-label="Quiz" hidden></section>
+  <section id="view-teacher" class="view page" aria-label="Öğretmen" hidden></section>
+</main>
+<script>/*JS*/</script>
