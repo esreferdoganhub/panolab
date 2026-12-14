@@ -139,7 +139,7 @@
       onChange(active);
     };
     const css = active => { el.classList.toggle('viewport-fs', active); sync(); };
-    const toggle = async (active = !isFull()) => {
+    const toggle = async (active = !(isFull() || pending && desired)) => {
       if (pending && active) return;
       desired = active;
       if (!active) {

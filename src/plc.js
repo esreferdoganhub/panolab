@@ -932,7 +932,11 @@
         if (active) button.focus({ preventScroll: true });
       });
       view.el.classList.add('plc-schema-view');
+      view.el.tabIndex = -1;
       view.el.prepend(h('div', { class: 'plc-schema-tools' }, button));
+      view.el.addEventListener('pointerdown', e => {
+        if (fullscreen.isFull() && !e.target.closest('button')) view.el.focus({ preventScroll: true });
+      });
       view.el.addEventListener('keydown', e => {
         if (e.key === 'Escape' && fullscreen.isFull()) { e.preventDefault(); fullscreen.toggle(false); }
       });
