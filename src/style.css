@@ -971,8 +971,13 @@ body:has(.viewport-fs) { overflow: hidden; }
 }
 .control-view-tools .btn { min-width: 42px; min-height: 40px; }
 .canvas-wrap.is-full .status { max-width: 44%; }
+.canvas-wrap[data-page="power"] .control-view-tools > :not(:last-child) { display: none; }
+.canvas-wrap.is-full .pano-exit { top: 52px; }
+.canvas-wrap.is-full .scene-card { bottom: 72px; }
 @media (max-width: 600px) {
   .canvas-wrap.is-full .status { top: 52px; left: 12px; right: auto; max-width: calc(100% - 24px); }
+  .canvas-wrap.is-full .pano-exit { top: 86px; }
+  .canvas-wrap.is-full[data-page="pano"] .scene-card { bottom: 108px; }
 }
 .pano-interactive {
   display: grid;

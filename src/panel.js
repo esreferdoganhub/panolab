@@ -827,13 +827,8 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       this.bar = bar;
       this.exitBtn = document.createElement('button'); this.exitBtn.type = 'button'; this.exitBtn.className = 'pano-exit'; this.exitBtn.innerHTML = this.ico.exit + '<span>Tam ekrandan çık</span><kbd>Esc</kbd>';
       this.exitBtn.addEventListener('click', () => this.toggleFull(false));
-      this.fullscreen = root.UI.fullscreen(this.host, active => {
-        const title = active ? 'Tam ekrandan çık (Esc)' : 'Tam ekran (F)';
-        this.fsBtn.innerHTML = active ? this.ico.exit : this.ico.full;
-        this.fsBtn.title = title;
-        this.fsBtn.setAttribute('aria-label', title);
-        this.fsBtn.setAttribute('aria-pressed', String(active));
-        this.exitBtn.hidden = !active;
+      this.fullscreen = this.o.fullscreen ?? root.UI.fullscreen(this.host, active => {
+        this.syncFullscreenControls();
         if (active) {
           this.fullscreenReturn = document.activeElement;
           this.host.focus({ preventScroll: true });
@@ -865,10 +860,20 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
         ev.preventDefault();
       });
     }
+    syncFullscreenControls() {
+      if (!this.fsBtn) return;
+      const active = this.isFull();
+      const title = active ? 'Tam ekrandan çık (Esc)' : 'Tam ekran (F)';
+      this.fsBtn.innerHTML = active ? this.ico.exit : this.ico.full;
+      this.fsBtn.title = title;
+      this.fsBtn.setAttribute('aria-label', title);
+      this.fsBtn.setAttribute('aria-pressed', String(active));
+      this.exitBtn.hidden = !active;
+    }
     dispose() {
       this.connectionDialog?.close();
       if (this.host.querySelector('.pi-ov')) root.PL.PanelInfo?.close();
-      this.fullscreen?.dispose();
+      if (!this.o.fullscreen) this.fullscreen?.dispose();
     }
     isFull() { return this.fullscreen?.isFull() || false; }
     toggleFull(force) { return this.fullscreen?.toggle(force); }
@@ -884,8 +889,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       this.host.innerHTML = `<svg class="pano${r.real ? ' real' : ''}" viewBox="0 0 ${r.W} ${r.H}" role="img" aria-label="Otomatik pano görünümü"><defs><radialGradient id="pl-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="var(--lc)"/><stop offset="1" stop-color="var(--lc)" stop-opacity=".25"/></radialGradient></defs>${r.svg}</svg>`;
       if (this.bar) {
         this.host.append(this.footer, this.exitBtn);
-        this.exitBtn.hidden = !this.isFull();
-        this.fsBtn.setAttribute('aria-pressed', String(this.isFull()));
+        this.syncFullscreenControls();
       } else this.host.append(this.info);
       this.svg = this.host.firstChild; this.vb = [0, 0, r.W, r.H]; this.full = this.vb.slice();
       this.hl = null; this.pinned = null; this.restoreView = null;

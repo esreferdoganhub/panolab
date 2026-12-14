@@ -57,12 +57,12 @@
       const controlAction = (label, text, onclick) =>
         h('button', { class: 'btn small', title: label, 'aria-label': label, onclick }, text);
       this.controlExit = controlAction('Tam ekrandan çık (Esc)', 'Tam ekrandan çık', () => this.controlFullscreen.toggle(false));
-      this.controlTools = h('div', { class: 'control-view-tools', role: 'toolbar', 'aria-label': 'Kumanda görünüm araçları', hidden: true },
+      this.controlTools = h('div', { class: 'control-view-tools', role: 'toolbar', 'aria-label': 'Pafta görünüm araçları', hidden: true },
         controlAction('Uzaklaştır (−)', '−', () => this.board.zoom(1 / 1.25)),
         controlAction('Yakınlaştır (+)', '+', () => this.board.zoom(1.25)),
         controlAction('Ekrana sığdır (0)', 'Sığdır', () => this.board.fit()),
         this.controlExit);
-      const viewport = h('div', { class: 'canvas-wrap', tabindex: '-1', 'aria-label': 'Kumanda devresi görünümü' },
+      const viewport = this.viewport = h('div', { class: 'canvas-wrap', tabindex: '-1', 'aria-label': 'Devre paftaları' },
         this.canvas, this.pwPageEl, this.panoEl, this.sceneEl, this.pageSeg, this.status, this.meterEl, this.controlTools);
       const stage = h('div', { class: 'stage' },
         h('div', { class: 'stage-top' },
@@ -86,26 +86,33 @@
         onTool: t => this.markTool(t)
       });
       this.controlFullscreen = UI.fullscreen(viewport, active => {
-        this.controlTools.hidden = !active;
-        this.controlFullBtn.setAttribute('aria-pressed', String(active));
+        this.syncFullscreen();
         if (active) {
-          this.controlNormalView = { camera: { ...this.board.view }, autoFit: this.board.autoFit };
-          this.controlExit.focus({ preventScroll: true });
-          this.board.fit();
+          this.controlNormalView = {
+            camera: { ...this.board.view }, autoFit: this.board.autoFit, needFit: this.board.needFit
+          };
+          if (this.page === 'control') this.board.fit();
+          else this.board.needFit = true;
+          (this.page === 'pano' ? this.pano.exitBtn : this.controlExit).focus({ preventScroll: true });
         } else {
           if (this.controlNormalView) {
             this.board.view = this.controlNormalView.camera;
             this.board.autoFit = this.controlNormalView.autoFit;
+            this.board.needFit = this.controlNormalView.needFit;
             this.controlNormalView = null;
             this.board.applyView();
           }
-          if (this.visible() && this.page === 'control') this.controlFullBtn.focus({ preventScroll: true });
+          if (this.visible()) {
+            const target = this.page === 'pano' ? this.pano.fsBtn : this.page === 'control'
+              ? this.controlFullBtn : this.pageSeg.querySelector('[data-p="power"]');
+            target?.focus({ preventScroll: true });
+          }
         }
       });
       this.power = new PL.PowerPanel(h('div'));
       this.pwPage = new PL.PowerPage(this.pwPageEl);
       this.scene = new PL.Scene(this.sceneEl, a => this.onAction(a));
-      this.pano = new PL.PanelView(this.panoEl, { onAction: a => this.onAction(a), controls: true });
+      this.pano = new PL.PanelView(this.panoEl, { onAction: a => this.onAction(a), controls: true, fullscreen: this.controlFullscreen });
       this.renderLib();
       document.addEventListener('keydown', e => this.key(e));
       let last = performance.now();
@@ -218,16 +225,24 @@
     setPage(k) {
       if (k === 'power' && (!PL.Norm.pages(this.c).power || PL.Norm.pages(this.c).single)) k = 'control';
       if ((k === 'power' || k === 'pano') && (this.mode === 'edit' || this.mode === 'meter' || this.mode === 'fault' || this.mode === 'mark')) { toast('Bu araç kumanda paftasında çalışır.'); k = 'control'; }
-      if (k !== 'control') this.controlFullscreen.toggle(false);
-      if (k !== 'pano') this.pano.toggleFull(false);
       this.page = k;
+      this.viewport.dataset.page = k;
+      this.syncFullscreen();
       this.controlFullBtn.hidden = k !== 'control';
       this.pageSeg.querySelectorAll('button').forEach(b => { const on = b.dataset.p === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
       this.canvas.hidden = k !== 'control'; this.pwPageEl.hidden = k !== 'power'; this.panoEl.hidden = k !== 'pano';
       this.potBtn.hidden = this.kind === 'task' || k === 'pano'; this.palBtn.hidden = k !== 'pano'; this.wireBtn.hidden = k !== 'pano';
       if (k === 'pano') this.mountPano();
-      if (k === 'power') this.pwPage.mount(this.sim); else if (this.board.needFit) this.board.fit();
+      if (k === 'power') this.pwPage.mount(this.sim);
+      if (k === 'control' && this.board.needFit) this.board.fit();
       if (root.Learn && root.Learn.active) root.Learn.action({ type: 'page', target: k });
+    },
+
+    syncFullscreen() {
+      const active = this.controlFullscreen.isFull();
+      this.controlTools.hidden = !active || this.page === 'pano';
+      this.controlFullBtn.setAttribute('aria-pressed', String(active));
+      this.pano.syncFullscreenControls();
     },
 
     /* pano görünümü devre değiştiyse yeniden kurulur */
@@ -296,12 +311,13 @@
     redo() { if (this.histI < this.hist.length - 1) this.restore(this.hist[++this.histI]); },
     key(e) {
       if (!this.visible() || e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog]')) return;
-      if (this.page === 'control' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+        const camera = this.page === 'pano' ? this.pano : this.page === 'control' ? this.board : null;
         if (e.key.toLowerCase() === 'f' && !e.repeat) this.controlFullscreen.toggle();
         else if (e.key === 'Escape' && this.controlFullscreen.isFull()) this.controlFullscreen.toggle(false);
-        else if (e.key === '0') this.board.fit();
-        else if (e.key === '+' || e.key === '=') this.board.zoom(1.25);
-        else if (e.key === '-' || e.key === '_') this.board.zoom(1 / 1.25);
+        else if (camera && e.key === '0') camera.fit();
+        else if (camera && (e.key === '+' || e.key === '=')) camera.zoom(1.25);
+        else if (camera && (e.key === '-' || e.key === '_')) camera.zoom(1 / 1.25);
         else return this.editKey(e);
         e.preventDefault();
         return;
