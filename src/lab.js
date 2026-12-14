@@ -32,13 +32,17 @@
       const wmNow = () => { let m = 'real-live'; try { m = localStorage.getItem('panolab.wire') || 'real-live'; } catch (_) { } return WM.includes(m) ? m : 'real-live'; };
       this.wireBtn = h('button', { class: 'btn small viewbtn', hidden: true, title: 'Pano telleri: gerçek kanal yolu ya da kısa saplar; canlı ya da standart iletken renkleri', onclick: () => { const n = WM[(WM.indexOf(wmNow()) + 1) % WM.length]; try { localStorage.setItem('panolab.wire', n); } catch (_) { } this.wireBtn.textContent = WL[n]; this.panoSig = null; if (this.page === 'pano') this.mountPano(); } }, WL[wmNow()]);
       this.mainBreaker = h('button', { class: 'btn small', onclick: () => this.sim.setMain(this.sim.motor.off || this.sim.motor.blown) });
+      this.controlFullBtn = h('button', {
+        class: 'btn small', title: 'Kumanda devresini tam ekran aç (F)',
+        'aria-pressed': 'false', onclick: () => this.controlFullscreen.toggle()
+      }, 'Tam ekran');
       const tools = h('div', { class: 'tools' },
         this.mainBreaker,
         h('button', { class: 'iconbtn', title: 'Simülasyonu sıfırla', onclick: () => this.resetSim() }, '↺'),
         this.potBtn, this.palBtn, this.wireBtn,
         h('button', { class: 'iconbtn', title: 'Uzaklaştır', onclick: () => this.page === 'pano' ? this.pano.zoom(1 / 1.2) : this.board.zoom(1 / 1.2) }, '−'),
         h('button', { class: 'iconbtn', title: 'Yakınlaştır', onclick: () => this.page === 'pano' ? this.pano.zoom(1.2) : this.board.zoom(1.2) }, '+'),
-        h('button', { class: 'iconbtn', title: 'Ekrana sığdır', onclick: () => this.page === 'pano' ? this.pano.fit() : this.board.fit() }, '⤢'));
+        h('button', { class: 'iconbtn', title: 'Ekrana sığdır', onclick: () => this.page === 'pano' ? this.pano.fit() : this.board.fit() }, '⤢'), this.controlFullBtn);
       this.palette = h('div', { class: 'palette', hidden: true });
       this.canvas = h('div', { class: 'canvas' });
       this.status = h('div', { class: 'status' });
@@ -50,21 +54,53 @@
       this.drawerTabs = h('div', { class: 'dtabs', role: 'tablist' });
       this.drawerBody = h('div', { class: 'dbody' });
       this.drawer = h('aside', { class: 'drawer' }, this.drawerTabs, this.drawerBody);
+      const controlAction = (label, text, onclick) =>
+        h('button', { class: 'btn small', title: label, 'aria-label': label, onclick }, text);
+      this.controlExit = controlAction('Tam ekrandan çık (Esc)', 'Tam ekrandan çık', () => this.controlFullscreen.toggle(false));
+      this.controlTools = h('div', { class: 'control-view-tools', role: 'toolbar', 'aria-label': 'Kumanda görünüm araçları', hidden: true },
+        controlAction('Uzaklaştır (−)', '−', () => this.board.zoom(1 / 1.25)),
+        controlAction('Yakınlaştır (+)', '+', () => this.board.zoom(1.25)),
+        controlAction('Ekrana sığdır (0)', 'Sığdır', () => this.board.fit()),
+        this.controlExit);
+      const viewport = h('div', { class: 'canvas-wrap', tabindex: '-1', 'aria-label': 'Kumanda devresi görünümü' },
+        this.canvas, this.pwPageEl, this.panoEl, this.sceneEl, this.pageSeg, this.status, this.meterEl, this.controlTools);
       const stage = h('div', { class: 'stage' },
         h('div', { class: 'stage-top' },
           h('button', { class: 'btn small lib-toggle', onclick: () => this.host.classList.toggle('lib-open') }, 'Devreler'),
           h('div', { class: 'ctitles' }, this.titleEl, this.descEl),
           this.modeSeg, tools),
         this.palette,
-        h('div', { class: 'canvas-wrap' }, this.canvas, this.pwPageEl, this.panoEl, this.sceneEl, this.pageSeg, this.status, this.meterEl));
+        viewport);
       host.append(this.lib, stage, this.drawer);
       this.board = new PL.Board(this.canvas, {
+        refitOnResize: true,
+        fitInsets: () => ({
+          top: Math.max(this.pageSeg.offsetTop + this.pageSeg.offsetHeight, this.status.offsetTop + this.status.offsetHeight) + 6,
+          bottom: this.controlTools.hidden ? 0 : this.controlTools.offsetHeight + 12
+        }),
         onAction: a => this.onAction(a),
         onEdit: push => this.onEdit(push),
         onSelect: () => this.drawerTab === 'props' ? this.renderDrawer() : this.showTab('props'),
         onMark: id => this.onMark(id),
         onProbe: () => { if (this.task) this.taskState.meas++; },
         onTool: t => this.markTool(t)
+      });
+      this.controlFullscreen = UI.fullscreen(viewport, active => {
+        this.controlTools.hidden = !active;
+        this.controlFullBtn.setAttribute('aria-pressed', String(active));
+        if (active) {
+          this.controlNormalView = { camera: { ...this.board.view }, autoFit: this.board.autoFit };
+          this.controlExit.focus({ preventScroll: true });
+          this.board.fit();
+        } else {
+          if (this.controlNormalView) {
+            this.board.view = this.controlNormalView.camera;
+            this.board.autoFit = this.controlNormalView.autoFit;
+            this.controlNormalView = null;
+            this.board.applyView();
+          }
+          if (this.visible() && this.page === 'control') this.controlFullBtn.focus({ preventScroll: true });
+        }
       });
       this.power = new PL.PowerPanel(h('div'));
       this.pwPage = new PL.PowerPage(this.pwPageEl);
@@ -98,7 +134,10 @@
       for (const m of mine) lib.append(h('button', { class: 'lib-item' + (this.c && this.c.id === m.id ? ' active' : ''), onclick: () => this.open(JSON.parse(JSON.stringify(m.data)), { kind: 'lab' }) }, h('span', null, m.data.name || 'Adsız devre')));
       lib.append(h('div', { class: 'pad' }, h('button', { class: 'btn small', onclick: () => this.newCircuit() }, '+ Boş devre çiz')));
     },
-    openPreset(id) { this.open(PL.getPreset(id), { kind: 'lab' }); this.host.classList.remove('lib-open'); },
+    openPreset(id, opts = {}) {
+      this.open(PL.getPreset(id), { ...opts, kind: 'lab' });
+      this.host.classList.remove('lib-open');
+    },
     newCircuit() {
       const c = { id: 'my-' + uid(), name: 'Yeni devre', desc: '', parts: [], wires: [], faults: [], seq: 0, power: null, steps: [], mine: true };
       c.parts.push({ id: 'p1', t: 'L', x: 2, y: 2, r: 0, name: 'L1' }, { id: 'p2', t: 'N', x: 2, y: 16, r: 0, name: 'N' });
@@ -137,7 +176,7 @@
       this.renderLib();
       const tab = this.kind === 'task' ? 'task' : this.kind === 'teacher' ? 'tteach' : (c.steps && c.steps.length ? 'story' : c.power ? 'power' : 'story');
       this.showTab(tab);
-      root.App && root.App.go('lab', true);
+      if (!opts.background) root.App?.go('lab', true);
     },
     resetSim() {
       const keepProbes = this.board.probes;
@@ -179,7 +218,10 @@
     setPage(k) {
       if (k === 'power' && (!PL.Norm.pages(this.c).power || PL.Norm.pages(this.c).single)) k = 'control';
       if ((k === 'power' || k === 'pano') && (this.mode === 'edit' || this.mode === 'meter' || this.mode === 'fault' || this.mode === 'mark')) { toast('Bu araç kumanda paftasında çalışır.'); k = 'control'; }
+      if (k !== 'control') this.controlFullscreen.toggle(false);
+      if (k !== 'pano') this.pano.toggleFull(false);
       this.page = k;
+      this.controlFullBtn.hidden = k !== 'control';
       this.pageSeg.querySelectorAll('button').forEach(b => { const on = b.dataset.p === k; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
       this.canvas.hidden = k !== 'control'; this.pwPageEl.hidden = k !== 'power'; this.panoEl.hidden = k !== 'pano';
       this.potBtn.hidden = this.kind === 'task' || k === 'pano'; this.palBtn.hidden = k !== 'pano'; this.wireBtn.hidden = k !== 'pano';
@@ -253,7 +295,20 @@
     undo() { if (this.histI > 0) this.restore(this.hist[--this.histI]); },
     redo() { if (this.histI < this.hist.length - 1) this.restore(this.hist[++this.histI]); },
     key(e) {
-      if (!this.visible() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+      if (!this.visible() || e.defaultPrevented || e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog]')) return;
+      if (this.page === 'control' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.key.toLowerCase() === 'f' && !e.repeat) this.controlFullscreen.toggle();
+        else if (e.key === 'Escape' && this.controlFullscreen.isFull()) this.controlFullscreen.toggle(false);
+        else if (e.key === '0') this.board.fit();
+        else if (e.key === '+' || e.key === '=') this.board.zoom(1.25);
+        else if (e.key === '-' || e.key === '_') this.board.zoom(1 / 1.25);
+        else return this.editKey(e);
+        e.preventDefault();
+        return;
+      }
+      this.editKey(e);
+    },
+    editKey(e) {
       if (this.mode !== 'edit') return;
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? this.redo() : this.undo(); }

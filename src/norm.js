@@ -117,7 +117,7 @@
     const ncol = Math.max(7, Math.ceil((x1 + 1.5 - gx0) / COLW));
     const fx1 = gx0 + ncol * COLW;
     const fy0 = Math.floor(y0) - 2; const gy0 = fy0 + STRIP;
-    const nrow = Math.max(3, Math.ceil((y1 + 1 - gy0) / ROWH));
+    const nrow = Math.max(info.minRows ?? 3, Math.ceil((y1 + 1 - gy0) / ROWH));
     const tb = 2.6;
     const ty = gy0 + nrow * ROWH; const fy1 = ty + tb;
     const colOf = x => Math.max(1, Math.min(ncol, Math.floor((x - gx0) / COLW) + 1));
@@ -158,37 +158,6 @@
   }
   const clip = (s, n) => (String(s).length > n ? String(s).slice(0, Math.max(1, n - 1)) + '…' : String(s));
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
-
-  /* Kontak yansıtma tablosu (bobin altında) için satırlar */
-  function mirrorRows(c, coil, nums, ref, powerRefs) {
-    const rows = [];
-    const pw = c.power || {};
-    if (coil.t === 'coil' && [pw.main, pw.rev, pw.star, pw.delta].includes(coil.name)) {
-      const r = powerRefs && powerRefs[coil.name];
-      [['1', '2'], ['3', '4'], ['5', '6']].forEach(n => rows.push({ k: 'no', n, ref: r || '', main: true }));
-    }
-    const kinds = coil.t === 'timer' ? ['tno', 'tnc'] : ['no', 'nc'];
-    c.parts.filter(p => kinds.includes(p.t) && p.ref === coil.name)
-      .sort((a, b) => nums[a.id][0].localeCompare(nums[b.id][0], 'tr', { numeric: true }))
-      .forEach(p => rows.push({ k: p.t === 'no' || p.t === 'tno' ? 'no' : 'nc', n: nums[p.id], ref: ref(p) }));
-    return rows;
-  }
-  function mirrorSvg(x, y, rows) {
-    const G = PL.G; let s = `<g class="mirror">`;
-    const X = x * G, Y = y * G;
-    s += `<line class="mr" x1="${X}" y1="${Y}" x2="${X}" y2="${Y + (rows.length * 0.55 + 0.2) * G}"/>`;
-    rows.forEach((r, i) => {
-      const yy = Y + (i * 0.55 + 0.45) * G;
-      const g0 = X + 15;
-      s += `<text class="mn" x="${g0 - 2}" y="${yy + 3}" text-anchor="end">${r.n[0]}</text>`;
-      s += `<line class="mr" x1="${g0}" y1="${yy}" x2="${g0 + 4}" y2="${yy}"/><line class="mr" x1="${g0 + 11}" y1="${yy}" x2="${g0 + 15}" y2="${yy}"/>`;
-      if (r.k === 'no') s += `<line class="mr" x1="${g0 + 4}" y1="${yy}" x2="${g0 + 11}" y2="${yy - 4}"/>`;
-      else s += `<line class="mr" x1="${g0 + 11}" y1="${yy}" x2="${g0 + 11}" y2="${yy + 3}"/><line class="mr" x1="${g0 + 4}" y1="${yy}" x2="${g0 + 12.5}" y2="${yy + 3}"/>`;
-      s += `<text class="mn" x="${g0 + 17}" y="${yy + 3}">${r.n[1]}</text>`;
-      s += `<text class="mref${r.main ? ' main' : ''}" x="${g0 + 32}" y="${yy + 3}">${r.ref}</text>`;
-    });
-    return s + `</g>`;
-  }
 
   /* Saha elemanları (buton, anahtar) klemens üzerinden bağlanır. Klemens, elemana bağlı telin
      üzerine konur; tel iki saha elemanı arasındaysa (saha içi köprü) klemens konmaz. */
@@ -251,18 +220,15 @@
     const nums = numbering(c); const pg = pages(c);
     const [cx0, cy0, cx1, cy1] = contentBox(c);
     const coils = c.parts.filter(q => q.t === 'coil' || q.t === 'timer');
-    const mirrorY = cy1 + 0.9;
-    const lens = coils.map(q => mirrorRows(c, q, nums, () => '', {}).length);
-    const mh = lens.length ? Math.max(...lens) * 0.55 + 0.6 : 0;
-    let box = [cx0 - 3.4, cy0 - 0.6, cx1 + 1.6, mirrorY + mh];
+    let box = [cx0 - 3.4, cy0 - 0.6, cx1 + 1.6, cy1 + 0.4];
     let dx = 0;
     if (pg.single && PL.powerGeom) {
       const pb = PL.powerGeom(c).box;
       dx = Math.floor(box[0] - 1 - pb[2]);
       box = [pb[0] + dx, Math.min(box[1], pb[1]), box[2], Math.max(box[3], pb[3])];
     }
-    const fr = frame(box, { project: c.name, title: pg.single ? 'Güç ve kumanda' : 'Kumanda devresi', page: pg.control, total: pg.total });
-    return { fr, mirrorY, nums, coils, pg, dx };
+    const fr = frame(box, { project: c.name, title: pg.single ? 'Güç ve kumanda' : 'Kumanda devresi', page: pg.control, total: pg.total, minRows: pg.single ? 3 : 2 });
+    return { fr, nums, coils, pg, dx };
   }
   /* kumanda paftasındaki cihazların yerleri: /sayfa.sütun+satır */
   function controlRefs(c) {
@@ -272,5 +238,5 @@
     return r;
   }
 
-  PL.Norm = { contentBox, controlFrame, controlRefs, settings, saveSettings, designations, tagFn, tr, numbering, pages, frame, mirrorRows, mirrorSvg, terminals, wireNumbers, isMpcb, single, COLW };
+  PL.Norm = { contentBox, controlFrame, controlRefs, settings, saveSettings, designations, tagFn, tr, numbering, pages, frame, terminals, wireNumbers, isMpcb, single, COLW };
 })(window);

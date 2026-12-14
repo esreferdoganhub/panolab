@@ -105,7 +105,7 @@
       this.gW = svg.querySelector('.wires'); this.gP = svg.querySelector('.parts');
       this.gL = svg.querySelector('.labels'); this.gO = svg.querySelector('.over'); this.gF = svg.querySelector('.paper');
       this.bind();
-      if (root.ResizeObserver) new ResizeObserver(() => { if (this.needFit) this.fit(); }).observe(host);
+      if (root.ResizeObserver) new ResizeObserver(() => { if (this.needFit || this.o.refitOnResize && this.autoFit) this.fit(); }).observe(host);
     }
 
     setCircuit(c, sim) { this.c = c; this.sim = sim; this.sel = null; this.probes = { red: null, black: null }; this.latched.clear(); this.render(); this.needFit = true; this.fit(); }
@@ -128,7 +128,7 @@
       const c = this.c; if (!c) return;
       const N = PL.Norm; const tag = N.tagFn(c); const pg = N.pages(c);
       this.tag = tag;
-      const cf = N.controlFrame(c); const fr = cf.fr; const mirrorY = cf.mirrorY; const coils = cf.coils;
+      const cf = N.controlFrame(c); const fr = cf.fr; const coils = cf.coils;
       this.nums = cf.nums;
       const powerRefs = pg.power && PL.powerRefs ? PL.powerRefs(c) : {};
       this.frameBox = fr.box;
@@ -136,7 +136,6 @@
       const loc = {};
       coils.forEach(q => { if (!loc[q.name]) loc[q.name] = '/' + pg.control + '.' + fr.loc(q.x, q.y + 1); });
       if (pg.power && c.power.thermal && powerRefs[c.power.thermal]) loc[c.power.thermal] = powerRefs[c.power.thermal];
-      const posOf = q => '/' + pg.control + '.' + fr.loc(q.x, q.y + 1);
       const mp = N.isMpcb(c);
       let w = '', p = '', l = '';
       // tek sayfa düzeninde güç devresi paftanın solunda çizilir
@@ -181,13 +180,6 @@
           l += `<text class="tag" x="${q.x * G + 20}" y="${q.y * G - 13}" text-anchor="middle">${esc(name)}${sub ? ' <tspan class="sub">' + esc(sub) + '</tspan>' : ''}</text>`;
           if (nn) l += `<text class="num" x="${q.x * G + 2}" y="${q.y * G + 13}">${nn[0]}</text><text class="num" x="${q.x * G + 38}" y="${q.y * G + 13}" text-anchor="end">${nn[1]}</text>`;
         }
-      }
-      // kontak yansıtma tabloları
-      const done = new Set();
-      for (const q of coils) {
-        if (done.has(q.name)) continue; done.add(q.name);
-        const rows = N.mirrorRows(c, q, this.nums, posOf, powerRefs);
-        if (rows.length) l += N.mirrorSvg(q.x - 0.9, mirrorY, rows);
       }
       // tel (potansiyel) numaraları
       if (N.settings().wireNo) for (const g of N.wireNumbers(c)) {
@@ -298,18 +290,24 @@
       const [x0, y0, x1, y1] = this.contentBox(); return [x0 - 3, y0 - 1.5, x1 + 2, y1 + 1.5];
     }
     fit() {
-      const r = this.svg.getBoundingClientRect(); if (!r.width || !this.c) return;
+      const r = this.svg.getBoundingClientRect(); if (!r.width || !r.height || !this.c) return;
       this.needFit = false;
+      this.autoFit = true;
       const [x0, y0, x1, y1] = this.bounds();
       const w = (x1 - x0) * G, hgt = (y1 - y0) * G;
-      const top = this.o.topPad != null ? this.o.topPad : 46; // pafta sekmeleri ve durum çubuğu için üst boşluk
-      const k = Math.min(r.width / w, (r.height - top) / hgt, 2.2) * (this.o.topPad === 0 ? 0.99 : 0.98);
-      this.view = { k, x: (r.width - w * k) / 2 - x0 * G * k, y: top + (r.height - top - hgt * k) / 2 - y0 * G * k };
+      const { top, bottom } = this.o.fitInsets?.() ?? { top: this.o.topPad ?? 46, bottom: 0 };
+      const height = Math.max(1, r.height - top - bottom);
+      const k = Math.min(r.width / w, height / hgt, 3) * 0.99;
+      this.view = { k, x: (r.width - w * k) / 2 - x0 * G * k, y: top + (height - hgt * k) / 2 - y0 * G * k };
       this.applyView();
     }
     zoom(f, cx, cy) {
+      this.autoFit = false;
       const r = this.svg.getBoundingClientRect();
-      if (cx == null) { cx = r.width / 2; cy = r.height / 2; }
+      if (cx == null) {
+        const { top, bottom } = this.o.fitInsets?.() ?? { top: this.o.topPad ?? 0, bottom: 0 };
+        cx = r.width / 2; cy = (r.height + top - bottom) / 2;
+      }
       const v = this.view; const k = Math.max(0.25, Math.min(5, v.k * f)); f = k / v.k;
       v.x = cx - (cx - v.x) * f; v.y = cy - (cy - v.y) * f; v.k = k; this.applyView();
     }
@@ -353,13 +351,14 @@
         this.zoom(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - r.left, e.clientY - r.top);
       }, { passive: false });
       svg.addEventListener('pointerdown', e => {
-        if (!this.c) return;
-        svg.setPointerCapture(e.pointerId);
+        if (!this.c || e.button > 1) return;
+        svg.setPointerCapture?.(e.pointerId);
         ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (ptrs.size === 2) { drag = { pinch: true, d: this.pinchDist(ptrs), k: this.view.k }; this.releaseMomentary(); return; }
         const [gx, gy] = this.toGrid(e);
         drag = { sx: e.clientX, sy: e.clientY, vx: this.view.x, vy: this.view.y, moved: false, gx, gy };
-        this.down(e, gx, gy, drag);
+        if (e.button === 1) { e.preventDefault(); drag.pan = true; drag.navigation = true; }
+        else this.down(e, gx, gy, drag);
       });
       svg.addEventListener('pointermove', e => {
         if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -374,7 +373,7 @@
           const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
           if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
           if (drag.part) { this.movePart(drag, gx, gy); return; }
-          if (drag.pan && drag.moved) { this.view.x = drag.vx + dx; this.view.y = drag.vy + dy; this.applyView(); return; }
+          if (drag.pan && drag.moved) { this.autoFit = false; this.view.x = drag.vx + dx; this.view.y = drag.vy + dy; this.applyView(); return; }
         }
         if (this.mode === 'edit') this.hover(gx, gy);
       });
@@ -384,11 +383,12 @@
         if (drag.pinch) { if (ptrs.size === 0) drag = null; return; }
         this.releaseMomentary();
         if (drag.part && drag.moved) this.commit();
-        if (drag.pan && !drag.moved) this.tapEmpty(drag.gx, drag.gy);
+        if (e.type === 'pointerup' && drag.pan && !drag.moved && !drag.navigation) this.tapEmpty(drag.gx, drag.gy);
         drag = null;
       };
       svg.addEventListener('pointerup', up);
       svg.addEventListener('pointercancel', up);
+      svg.addEventListener('lostpointercapture', up);
       svg.addEventListener('dblclick', () => { if (this.mode === 'edit' && this.tool === 'wire') this.cancelTool(); });
       svg.addEventListener('pointerleave', () => { if (this.mode === 'edit') { this.ghost = null; this.hoverPt = null; this.drawOver(); } });
     }

@@ -401,10 +401,6 @@ textarea { resize: vertical; }
 .tbk { font: 9px var(--f-body); fill: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .tbv { font: 600 11.5px var(--f-mono); fill: var(--ink); }
 .tbv.sm { font-size: 10px; font-weight: 500; }
-.mirror .mr { stroke: var(--ink); stroke-width: 1; }
-.mn { font: 8.5px var(--f-mono); fill: var(--ink); }
-.mref { font: 8.5px var(--f-mono); fill: var(--muted); }
-.mref.main { font-weight: 600; }
 .sub.xref { font: 9.5px var(--f-mono); fill: var(--muted); }
 .klem circle { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.2; }
 .klem text { font: 8.5px var(--f-mono); fill: var(--ink); }
@@ -856,22 +852,12 @@ h2, h3, h4 { font-weight: 800; letter-spacing: 0; }
 .pano-bar{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:2px;padding:5px;border-radius:14px;background:rgba(18,18,20,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.1);z-index:5}
 .pb-btn{all:unset;box-sizing:border-box;min-width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:#f2f2f2;cursor:pointer;font:600 12.5px var(--f-mono,monospace);transition:background .15s,transform .1s}
 .pb-btn:hover{background:rgba(255,255,255,.16)} .pb-btn:active{transform:scale(.93)} .pb-btn:focus-visible{outline:2px solid #f26f21;outline-offset:1px}
-.pb-pct{min-width:58px;padding:0 6px}
+.pb-pct{min-width:50px;padding:0 4px;color:#f2f2f2;text-align:center;font:600 12.5px var(--f-mono,monospace);font-variant-numeric:tabular-nums}
 .pb-fs{background:#f26f21;color:#fff} .pb-fs:hover{background:#ff8238}
 .pb-sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 4px}
 .pano-exit{all:unset;box-sizing:border-box;position:absolute;top:14px;right:14px;display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 14px;border-radius:12px;background:rgba(18,18,20,.82);color:#fff;backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.12);cursor:pointer;font:600 13.5px var(--f-body,system-ui);z-index:6}
 .pano-exit:hover{background:#f26f21} .pano-exit kbd{font:600 11px var(--f-mono,monospace);padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.18)}
 .pano-exit[hidden]{display:none}
-.pano-wrap.pano-fs{position:fixed;inset:0;z-index:9500;width:100vw;height:100dvh}
-.pano-wrap.is-full{background:#e9ecef}
-.pano-wrap:fullscreen{background:#e9ecef;width:100vw;height:100vh}
-.pano-wrap.is-full .pano{padding:0}
-.pano-wrap.is-full .pano-info{bottom:16px;right:auto;max-width:calc(100% - 330px)}
-.pano-wrap.is-full .pano-bar{bottom:18px;transform:scale(1.08);transform-origin:100% 100%}
-body.pano-lock{overflow:hidden}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pano-wrap.is-full,:root:not([data-theme="light"]) .pano-wrap:fullscreen{background:#1f2327}}
-:root[data-theme="dark"] .pano-wrap.is-full,:root[data-theme="dark"] .pano-wrap:fullscreen{background:#1f2327}
-@media (max-width:760px){.pano-bar{bottom:50px;right:8px}.pb-btn{min-width:42px;height:42px}.pano-wrap.is-full .pano-bar{bottom:16px}.pano-wrap.is-full .pano-info{max-width:calc(100% - 24px);bottom:70px}.pano-exit span,.pano-exit kbd{display:none}}
 
 /* ---- sinyal lambası: gerçekçi lens, yansıma, ışık halesi ---- */
 .pano .bz-sh{fill:rgba(0,0,0,.3)} .pano .bz-o{fill:url(#g-chrome);stroke:#4d5258;stroke-width:1} .pano .bz-i{fill:#14161a}
@@ -959,3 +945,82 @@ body.pano-lock{overflow:hidden}
 .pano .plc-photo-led { fill: #26383f; stroke: #657c88; stroke-width: .5; }
 .pano .plc-photo-led.on { fill: #7beb83; }
 .pano .motor-photo-rpm { fill: #2e3a46; font-weight: 750; }
+
+/* Görünüm araçları ve tam ekran */
+.viewport-fs { position: fixed; inset: 0; z-index: 9500; }
+body:has(.viewport-fs) { overflow: hidden; }
+.viewport-fs, .canvas-wrap:fullscreen, .pano-wrap:fullscreen, .plc-schema-view:fullscreen {
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  background: var(--bg);
+}
+.control-view-tools {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 5px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+}
+.control-view-tools .btn { min-width: 42px; min-height: 40px; }
+.canvas-wrap.is-full .status { max-width: 44%; }
+@media (max-width: 600px) {
+  .canvas-wrap.is-full .status { top: 52px; left: 12px; right: auto; max-width: calc(100% - 24px); }
+}
+.pano-interactive {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: 44px;
+  min-height: 0;
+}
+.pano-interactive:focus { outline: none; }
+.pano-interactive:focus-visible { outline: 2px solid var(--brand, #f26f21); outline-offset: -2px; }
+.pano-interactive.is-full, .plc-pano-box > .pano-interactive { padding-top: 0; }
+.pano-interactive > .pano { padding: 0; min-height: 0; cursor: grab; }
+.pano-dragging > .pano, .pano-dragging > .pano * { cursor: grabbing; }
+.pano-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap-reverse;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.pano-footer .pano-info {
+  position: static;
+  flex: 1 1 230px;
+  min-height: 2.8em;
+  max-height: 2.8em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: auto;
+}
+.pano-footer .pano-bar {
+  position: static;
+  margin-left: auto;
+  max-width: 100%;
+  box-shadow: none;
+}
+.pano-footer .pb-btn { min-height: 36px; }
+.pano-footer :is(.pb-fit, .pb-connections) { padding: 0 7px; }
+.plc-pano-box > .pano-interactive > .pano-footer { grid-row: 1; border-top: 0; border-bottom: 1px solid var(--line); }
+.plc-pano-box > .pano-interactive { grid-template-rows: auto minmax(0, 1fr); }
+.plc-pano-box .pano-exit { top: 60px; }
+@media (max-width: 420px) {
+  .pano-footer { padding-inline: 6px; }
+  .pano-footer .pb-btn { min-width: 34px; }
+  .pano-footer .pb-pct { min-width: 40px; }
+  .pano-footer .pb-sep { margin-inline: 2px; }
+  .pano-exit span, .pano-exit kbd { display: none; }
+  .plc-pano-box .pano-exit { top: auto; bottom: 12px; }
+}

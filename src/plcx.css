@@ -239,4 +239,19 @@
 
 
 /* PLC Pano sekmesi */
-.plc-pano-box{position:relative;height:min(78vh,780px);min-height:460px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-width:1100px}
+.plc-pano-box {
+  position: relative;
+  height: clamp(360px, 75dvh, 880px);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.plc-schema-tools { display: flex; justify-content: flex-end; }
+.plc-schema-view.is-full {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+.plc-schema-view.is-full .pv-svg { width: 100%; height: 100%; max-width: none; }
+.plc-schema-view.is-full .pv-note { display: none; }

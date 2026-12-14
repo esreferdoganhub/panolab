@@ -125,5 +125,50 @@
     if (root.ResizeObserver && !el._ro) el._ro = new ResizeObserver(() => { if (el.style.left && el.offsetParent) place(el.offsetLeft, el.offsetTop); }).observe(document.body);
   }
 
-  root.UI = { h, $, esc, store, encode, decode, copyText, toast, modal, shareModal, uid, draggable };
+  function fullscreen(el, onChange) {
+    const native = () => (document.fullscreenElement || document.webkitFullscreenElement) === el;
+    const isFull = () => native() || el.classList.contains('viewport-fs');
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    let shown = false, desired = false, pending = false;
+    const sync = () => {
+      const active = isFull();
+      if (active === shown) return;
+      desired = shown = active;
+      el.classList.toggle('is-full', active);
+      onChange(active);
+    };
+    const css = active => { el.classList.toggle('viewport-fs', active); sync(); };
+    const toggle = async (active = !isFull()) => {
+      if (pending && active) return;
+      desired = active;
+      if (!active) {
+        css(false);
+        if (native()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          try { await exit?.call(document); } catch (_) { sync(); }
+        }
+        return;
+      }
+      if (isFull() || !el.isConnected) return;
+      const request = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!request) { css(true); return; }
+      pending = true;
+      try {
+        await request.call(el);
+        if (!desired && native()) await toggle(false);
+        else sync();
+      } catch (_) {
+        if (desired && el.isConnected) css(true);
+      } finally { pending = false; }
+    };
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(type =>
+      document.addEventListener(type, () => {
+        if (native() && !desired) toggle(false);
+        else sync();
+      }, options));
+    return { isFull, toggle, dispose() { toggle(false); events.abort(); } };
+  }
+
+  root.UI = { h, $, esc, store, encode, decode, copyText, toast, modal, shareModal, uid, draggable, fullscreen };
 })(window);

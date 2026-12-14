@@ -808,55 +808,70 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       const I = d => `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
       this.ico = { full: I('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), exit: I('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>') };
       const B = (cls, title, html, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pb-btn ' + cls; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = html; b.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); b.addEventListener('pointerdown', ev => ev.stopPropagation()); return b; };
+      this.host.classList.add('pano-interactive');
+      this.host.tabIndex = 0;
+      this.host.setAttribute('aria-label', 'Pano görüntüleme alanı');
       const bar = document.createElement('div'); bar.className = 'pano-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Pano görünüm araçları');
-      this.zoomLbl = B('pb-pct', 'Ekrana sığdır (0)', '100%', () => this.fit());
+      this.zoomLbl = document.createElement('span');
+      this.zoomLbl.className = 'pb-pct';
+      this.zoomLbl.title = 'Yakınlaştırma oranı';
+      this.zoomLbl.textContent = '100%';
       this.fsBtn = B('pb-fs', 'Tam ekran (F)', this.ico.full, () => this.toggleFull());
       bar.append(B('', 'Uzaklaştır (−)', I('<path d="M5 12h14"/>'), () => this.zoom(1 / 1.25)), this.zoomLbl, B('', 'Yakınlaştır (+)', I('<path d="M12 5v14M5 12h14"/>'), () => this.zoom(1.25)),
         Object.assign(document.createElement('span'), { className: 'pb-sep' }),
-        B('', 'Ekrana sığdır (0)', I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), () => this.fit()),
+        B('pb-fit', 'Ekrana sığdır (0)', 'Sığdır', () => this.fit()),
         B('pb-connections', 'Bağlantıları ara', 'Bağlantılar', () => this.showConnections()), this.fsBtn);
+      this.footer = document.createElement('div');
+      this.footer.className = 'pano-footer';
+      this.footer.append(this.info, bar);
       this.bar = bar;
       this.exitBtn = document.createElement('button'); this.exitBtn.type = 'button'; this.exitBtn.className = 'pano-exit'; this.exitBtn.innerHTML = this.ico.exit + '<span>Tam ekrandan çık</span><kbd>Esc</kbd>';
       this.exitBtn.addEventListener('click', () => this.toggleFull(false));
-      this.barEvents = new AbortController();
-      const options = { signal: this.barEvents.signal };
-      document.addEventListener('fullscreenchange', () => this.syncFull(), options);
-      document.addEventListener('webkitfullscreenchange', () => this.syncFull(), options);
-      document.addEventListener('keydown', ev => {
-        if (this.host.hidden || !this.host.isConnected) return; const t = ev.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-        if (document.querySelector('.pi-ov')) return;
+      this.fullscreen = root.UI.fullscreen(this.host, active => {
+        const title = active ? 'Tam ekrandan çık (Esc)' : 'Tam ekran (F)';
+        this.fsBtn.innerHTML = active ? this.ico.exit : this.ico.full;
+        this.fsBtn.title = title;
+        this.fsBtn.setAttribute('aria-label', title);
+        this.fsBtn.setAttribute('aria-pressed', String(active));
+        this.exitBtn.hidden = !active;
+        if (active) {
+          this.fullscreenReturn = document.activeElement;
+          this.host.focus({ preventScroll: true });
+          this.restoreView = this.vb.slice();
+          this.fit();
+        } else {
+          if (this.host.querySelector('.pi-ov')) root.PL.PanelInfo?.close();
+          if (this.restoreView) { this.vb = this.restoreView; this.restoreView = null; this.apply(); }
+          this.fullscreenReturn?.focus({ preventScroll: true });
+        }
+      });
+      this.host.addEventListener('keydown', ev => {
+        if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest('dialog, [role=dialog], input, textarea, select, [contenteditable]')) return;
         const k = ev.key;
-        if (k === '+' || k === '=') { this.zoom(1.25); ev.preventDefault(); }
-        else if (k === '-' || k === '_') { this.zoom(1 / 1.25); ev.preventDefault(); }
-        else if (k === '0') { this.fit(); ev.preventDefault(); }
-        else if (k === 'f' || k === 'F') { this.toggleFull(); ev.preventDefault(); }
-        else if (k === 'Escape' && this.connectionDialog?.open) return;
-        else if (k === 'Escape' && this.pinned) { this.highlight(this.pinned, true); ev.preventDefault(); }
-        else if (k === 'Escape' && this.host.classList.contains('pano-fs')) { this.toggleFull(false); }
-      }, options);
+        if (k === '+' || k === '=') this.zoom(1.25);
+        else if (k === '-' || k === '_') this.zoom(1 / 1.25);
+        else if (k === '0') this.fit();
+        else if (k.toLowerCase() === 'f' && !ev.repeat) this.toggleFull();
+        else if (k === 'Escape' && this.isFull()) this.toggleFull(false);
+        else if (k === 'Escape' && this.pinned) this.highlight(this.pinned, true);
+        else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k)) {
+          const distance = this.scale(this.svg.getBoundingClientRect()) * 48;
+          if (k === 'ArrowLeft') this.vb[0] -= distance;
+          if (k === 'ArrowRight') this.vb[0] += distance;
+          if (k === 'ArrowUp') this.vb[1] -= distance;
+          if (k === 'ArrowDown') this.vb[1] += distance;
+          this.apply();
+        } else return;
+        ev.preventDefault();
+      });
     }
     dispose() {
       this.connectionDialog?.close();
-      if (this.isFull()) this.toggleFull(false);
-      this.barEvents?.abort();
+      if (this.host.querySelector('.pi-ov')) root.PL.PanelInfo?.close();
+      this.fullscreen?.dispose();
     }
-    isFull() { return document.fullscreenElement === this.host || document.webkitFullscreenElement === this.host || this.host.classList.contains('pano-fs'); }
-    toggleFull(force) {
-      const want = force == null ? !this.isFull() : force; const el = this.host;
-      if (want) {
-        if (el.requestFullscreen) el.requestFullscreen().catch(() => this.cssFull(true));
-        else if (el.webkitRequestFullscreen) { try { el.webkitRequestFullscreen(); } catch (_) { this.cssFull(true); } } else this.cssFull(true);
-      } else if (document.fullscreenElement === el && document.exitFullscreen) document.exitFullscreen();
-      else if (document.webkitFullscreenElement === el && document.webkitExitFullscreen) document.webkitExitFullscreen();
-      else this.cssFull(false);
-    }
-    cssFull(on) { this.host.classList.toggle('pano-fs', on); document.body.classList.toggle('pano-lock', on); this.syncFull(); }
-    syncFull() {
-      const f = this.isFull(); this.host.classList.toggle('is-full', f); if (!f) { this.host.classList.remove('pano-fs'); document.body.classList.remove('pano-lock'); }
-      if (this.fsBtn) { this.fsBtn.innerHTML = f ? this.ico.exit : this.ico.full; this.fsBtn.title = f ? 'Tam ekrandan çık (Esc)' : 'Tam ekran (F)'; }
-      if (this.exitBtn) this.exitBtn.hidden = !f;
-      if (this.svg) setTimeout(() => this.fit(), 60);
-    }
+    isFull() { return this.fullscreen?.isFull() || false; }
+    toggleFull(force) { return this.fullscreen?.toggle(force); }
     updBar() { if (this.zoomLbl && this.full) this.zoomLbl.textContent = Math.round(this.full[2] / this.vb[2] * 100) + '%'; }
     mount(sim) {
       this.sim = sim; this.mountR(render(sim.c));
@@ -867,11 +882,15 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       this.R = r;
       this.host.classList.remove('tracing');
       this.host.innerHTML = `<svg class="pano${r.real ? ' real' : ''}" viewBox="0 0 ${r.W} ${r.H}" role="img" aria-label="Otomatik pano görünümü"><defs><radialGradient id="pl-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="var(--lc)"/><stop offset="1" stop-color="var(--lc)" stop-opacity=".25"/></radialGradient></defs>${r.svg}</svg>`;
-      this.host.append(this.info); if (this.bar) { this.host.append(this.bar, this.exitBtn); this.exitBtn.hidden = !this.isFull(); }
+      if (this.bar) {
+        this.host.append(this.footer, this.exitBtn);
+        this.exitBtn.hidden = !this.isFull();
+        this.fsBtn.setAttribute('aria-pressed', String(this.isFull()));
+      } else this.host.append(this.info);
       this.svg = this.host.firstChild; this.vb = [0, 0, r.W, r.H]; this.full = this.vb.slice();
-      this.hl = null; this.pinned = null;
+      this.hl = null; this.pinned = null; this.restoreView = null;
       this.info.setAttribute('role', 'status');
-      this.tracePrompt = 'Bağlı uçları görmek için bir kabloya veya klemense dokunun. Tel ve uç adlarını Bağlantılar’dan arayabilirsiniz.';
+      this.tracePrompt = 'Kablonun üzerine gelerek uçlarını görün. Tıklayarak takibi sabitleyin.';
       this.info.textContent = this.tracePrompt;
       this.devEls = {}; this.svg.querySelectorAll('.dev').forEach(g => (this.devEls[g.dataset.key] = g));
       this.netEls = Object.create(null); this.svg.querySelectorAll('.cw, .wire-port').forEach(g => (this.netEls[g.dataset.net] = this.netEls[g.dataset.net] || []).push(g));
@@ -881,44 +900,102 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       this.sig = ''; this.bind();
     }
     bind() {
-      const svg = this.svg; let held = null; let pan = null;
-      svg.addEventListener('dblclick', ev => { if (!this.o.controls || ev.target.closest('[data-act],[data-net],[data-info]')) return; const r = svg.getBoundingClientRect(); this.zoom(ev.shiftKey ? 1 / 1.8 : 1.8, ev.clientX - r.left, ev.clientY - r.top); });
-      svg.addEventListener('pointerdown', ev => {
-        this.ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-        if (this.ptrs.size === 2) { const [a, b] = [...this.ptrs.values()]; this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; pan = null; return; }
-        const a = ev.target.closest('[data-act]');
-        if (a) { ev.preventDefault(); held = this.act(a.dataset.act, true); if (held) svg.setPointerCapture(ev.pointerId); return; }
-        const w = ev.target.closest('[data-net]'); if (w) { this.highlight(w.dataset.net, true); return; }
-        const inf = ev.target.closest('[data-info]');
-        pan = { x: ev.clientX, y: ev.clientY, vb: this.vb.slice(), info: inf ? inf.dataset.info : null, moved: false }; svg.setPointerCapture(ev.pointerId);
+      const svg = this.svg;
+      let held = null, pan = null;
+      this.ptrs.clear();
+      this.pinch = null;
+      const zoomAt = (event, factor) => {
+        const r = svg.getBoundingClientRect();
+        this.zoom(factor, event.clientX - r.left, event.clientY - r.top);
+      };
+      svg.addEventListener('dblclick', event => {
+        if (!this.o.controls || event.target.closest('[data-act],[data-net],[data-info]')) return;
+        zoomAt(event, event.shiftKey ? 1 / 1.8 : 1.8);
       });
-      const up = ev => {
-        this.ptrs.delete(ev.pointerId);
+      svg.addEventListener('pointerdown', event => {
+        if (event.button > 1) return;
+        if (this.o.controls) this.host.focus({ preventScroll: true });
+        this.ptrs.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        svg.setPointerCapture?.(event.pointerId);
+        if (this.ptrs.size === 2) {
+          const [a, b] = [...this.ptrs.values()];
+          this.pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          if (held) { this.act(held.action, false); held = null; }
+          pan = null;
+          this.host.classList.remove('pano-dragging');
+          return;
+        }
+        if (this.ptrs.size > 2) return;
+        const navigation = event.button === 1;
+        const action = !navigation && event.target.closest('[data-act]');
+        if (navigation || action) event.preventDefault();
+        if (action) {
+          const momentary = this.act(action.dataset.act, true);
+          if (momentary) held = { action: momentary, pointer: event.pointerId };
+          return;
+        }
+        pan = {
+          pointer: event.pointerId, x: event.clientX, y: event.clientY, vb: this.vb.slice(), moved: false,
+          net: navigation ? null : event.target.closest('[data-net]')?.dataset.net,
+          info: navigation ? null : event.target.closest('[data-info]')?.dataset.info,
+          navigation
+        };
+      });
+      const up = event => {
+        this.ptrs.delete(event.pointerId);
         if (this.ptrs.size < 2) this.pinch = null;
-        if (held) { this.act(held, false); held = null; }
-        if (pan && !pan.moved && ev.type === 'pointerup') {
-          if (pan.info) this.showInfo(pan.info);
+        if (held?.pointer === event.pointerId) { this.act(held.action, false); held = null; }
+        if (pan?.pointer !== event.pointerId) return;
+        if (!pan.moved && !pan.navigation && event.type === 'pointerup') {
+          if (pan.net) this.highlight(pan.net, true);
+          else if (pan.info) this.showInfo(pan.info);
           else if (this.pinned) this.highlight(this.pinned, true);
         }
         pan = null;
+        this.host.classList.remove('pano-dragging');
       };
-      svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-      svg.addEventListener('pointermove', ev => {
-        if (this.ptrs.has(ev.pointerId)) this.ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-        if (this.pinch && this.ptrs.size === 2) { const [a, b] = [...this.ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y) || 1; const r = svg.getBoundingClientRect(); this.zoom(d / this.pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); this.pinch.d = d; return; }
-        if (pan) { if (Math.abs(ev.clientX - pan.x) + Math.abs(ev.clientY - pan.y) > 5) pan.moved = true; const r = svg.getBoundingClientRect(); const k = this.scale(r); this.vb[0] = pan.vb[0] - (ev.clientX - pan.x) * k; this.vb[1] = pan.vb[1] - (ev.clientY - pan.y) * k; this.apply(); return; }
-        if (ev.pointerType !== 'mouse') return;
-        const w = ev.target.closest('[data-net]'); this.highlight(w ? w.dataset.net : null);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => svg.addEventListener(type, up));
+      svg.addEventListener('pointermove', event => {
+        if (this.ptrs.has(event.pointerId)) this.ptrs.set(event.pointerId, { x: event.clientX, y: event.clientY });
+        if (this.pinch && this.ptrs.size === 2) {
+          const [a, b] = [...this.ptrs.values()];
+          const distance = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+          const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+          zoomAt({ clientX: this.pinch.x, clientY: this.pinch.y }, distance / this.pinch.distance);
+          const k = this.scale(svg.getBoundingClientRect());
+          this.vb[0] -= (x - this.pinch.x) * k;
+          this.vb[1] -= (y - this.pinch.y) * k;
+          this.apply();
+          this.pinch = { distance, x, y };
+          return;
+        }
+        if (pan?.pointer === event.pointerId) {
+          const dx = event.clientX - pan.x, dy = event.clientY - pan.y;
+          if (!pan.moved && Math.hypot(dx, dy) <= 5) return;
+          pan.moved = true;
+          this.host.classList.add('pano-dragging');
+          const k = this.scale(svg.getBoundingClientRect());
+          this.vb[0] = pan.vb[0] - dx * k;
+          this.vb[1] = pan.vb[1] - dy * k;
+          this.apply();
+          return;
+        }
+        if (event.pointerType === 'mouse') this.highlight(event.target.closest('[data-net]')?.dataset.net || null);
       });
-      svg.addEventListener('wheel', ev => { ev.preventDefault(); const r = svg.getBoundingClientRect(); this.zoom(Math.exp(-ev.deltaY * 0.0018), ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+      svg.addEventListener('pointerleave', () => this.highlight(null));
+      svg.addEventListener('wheel', event => {
+        event.preventDefault();
+        const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? svg.clientHeight : 1;
+        zoomAt(event, Math.exp(-Math.max(-500, Math.min(500, event.deltaY * units)) * 0.002));
+      }, { passive: false });
     }
-    scale(r) { return Math.max(this.vb[2] / r.width, this.vb[3] / r.height); }
+    scale(r) { return Math.max(this.vb[2] / Math.max(1, r.width), this.vb[3] / Math.max(1, r.height)); }
     apply() { this.svg.setAttribute('viewBox', this.vb.map(v => v.toFixed(1)).join(' ')); this.updBar(); }
     zoom(f, cx, cy) {
-      const r = this.svg.getBoundingClientRect(); if (!r.width) return;
+      const r = this.svg.getBoundingClientRect(); if (!r.width || !r.height) return;
       const k = this.scale(r); const ox = (r.width * k - this.vb[2]) / 2, oy = (r.height * k - this.vb[3]) / 2;
       const px = cx == null ? this.vb[0] + this.vb[2] / 2 : this.vb[0] - ox + cx * k, py = cy == null ? this.vb[1] + this.vb[3] / 2 : this.vb[1] - oy + cy * k;
-      const nw = Math.min(this.full[2] * 3, Math.max(120, this.vb[2] / f)), s = nw / this.vb[2];
+      const nw = Math.min(this.full[2] * 2, Math.max(this.full[2] / 10, this.vb[2] / f)), s = nw / this.vb[2];
       this.vb = [px - (px - this.vb[0]) * s, py - (py - this.vb[1]) * s, nw, this.vb[3] * s]; this.apply();
     }
     fit() { this.vb = this.full.slice(); this.apply(); }
@@ -953,7 +1030,11 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
           h('button', { class: 'btn small', onclick: () => dialog.close() }, 'Kapat')),
         search, list);
       this.connectionDialog = dialog;
-      dialog.addEventListener('close', () => { dialog.remove(); this.connectionDialog = null; }, { once: true });
+      dialog.addEventListener('close', () => {
+        dialog.remove();
+        this.connectionDialog = null;
+        if (this.host.isConnected) this.host.focus({ preventScroll: true });
+      }, { once: true });
       search.addEventListener('input', update);
       this.host.append(dialog);
       update();
@@ -964,7 +1045,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       const rect = this.svg.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const width = Math.min(370, this.full[2]);
-      const height = width * rect.height / rect.width;
+      const height = width * this.full[3] / this.full[2];
       this.vb = [port.x - width / 2, port.y - height / 2, width, height];
       this.apply();
     }

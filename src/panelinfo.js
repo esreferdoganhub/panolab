@@ -273,7 +273,7 @@
     function close() { if (iv) clearInterval(iv); if (PL.PanelInfo._ov) { PL.PanelInfo._ov.remove(); PL.PanelInfo._ov = null; } document.removeEventListener('keydown', esc); }
     const esc = ev => { if (ev.key === 'Escape') close(); };
     document.addEventListener('keydown', esc);
-    document.body.append(ov); PL.PanelInfo._ov = ov; PL.PanelInfo._close = close;
+    (view.isFull?.() ? view.host : document.body).append(ov); PL.PanelInfo._ov = ov; PL.PanelInfo._close = close;
     dlg.querySelector('button').focus();
   }
   function closeInfo() { if (PL.PanelInfo._close) PL.PanelInfo._close(); }

@@ -719,6 +719,9 @@
         'HMI Stop için bant 2 s gecikmeli dursun. Hat çalışma bitinden 2 s TOF T0 besleyin. Bant rungunda T0’a seri I0.0 ve NC C0 kalsın. Saha Stop’u basılınca bir RESET bobini T0’ı da sıfırlasın. Böylece Stop bırakılınca bant kendiliğinden kalkmaz.']
     }
   ];
+  const fieldProjects = root.PLCProjects({ one, seal, fan, orr, io, IN, OUT, MOT, SOL, RT, LN, TX, clamp, beltS, aBtn, sBtn, lampS });
+  Object.assign(WORLDS, fieldProjects.worlds);
+  SCENES.push(...fieldProjects.scenes);
   const SC = {}; SCENES.forEach(d => (SC[d.id] = d));
   const sceneProgram = d => Object.assign({ id: d.id, name: d.name, desc: d.desc, scene: d.id }, d.build());
   /* ---------- tarama çekirdeği (saf fonksiyonlar; DOM yok) ---------- */
@@ -886,11 +889,19 @@
       this.breakerButtons = breakers.map(([key, tag, onclick]) => ({ key, tag, button: h('button', { class: 'btn small', onclick }) }));
       this.syncBreakers();
       el.append(top, this.picker(), h('div', { class: 'row wrap' }, this.breakerButtons.map(b => b.button)));
-      if (def) el.append(this.sceneBlock(def));
       const VT = [['schema', 'Şema'], ['visual', 'Görsel'], ['pano', 'Pano'], ['ladder', 'Ladder']];
       el.append(h('div', { class: 'seg plcv-tabs', role: 'tablist', 'aria-label': 'Çizim türü' }, VT.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': this.vtab === k ? 'true' : 'false', class: this.vtab === k ? 'active' : '', onclick: () => { this.vtab = k; this.renderMain(); } }, l))));
       this.vw = null;
-      if (this.vtab !== 'ladder' && root.PL && root.PL.PlcView) { this.rungEls = {}; this.vw = root.PL.PlcView[this.vtab](this); el.append(this.vw.el); this.vw.update(); return; }
+      if (this.vtab !== 'ladder' && root.PL?.PlcView) {
+        this.rungEls = {};
+        this.vw = root.PL.PlcView[this.vtab](this);
+        if (this.vtab === 'schema') this.addSchemaFullscreen(this.vw);
+        el.append(this.vw.el);
+        if (def) el.append(this.sceneBlock(def));
+        this.vw.update();
+        return;
+      }
+      if (def) el.append(this.sceneBlock(def));
       if (def) el.append(h('h3', { class: 'plcx-h' }, 'Ladder programı (düzenlenebilir)'));
       el.append(this.toolbar);
       this.rungEls = {};
@@ -910,6 +921,23 @@
       });
       el.append(h('button', { class: 'btn', onclick: () => { this.p.rungs.push(rung('', [[]], [null])); this.renderMain(); } }, '+ Network ekle'));
       this.updateRungs(true);
+    },
+    addSchemaFullscreen(view) {
+      const button = h('button', {
+        class: 'btn small', 'aria-pressed': 'false', onclick: () => fullscreen.toggle()
+      }, 'Tam ekran');
+      const fullscreen = root.UI.fullscreen(view.el, active => {
+        button.textContent = active ? 'Tam ekrandan çık' : 'Tam ekran';
+        button.setAttribute('aria-pressed', String(active));
+        if (active) button.focus({ preventScroll: true });
+      });
+      view.el.classList.add('plc-schema-view');
+      view.el.prepend(h('div', { class: 'plc-schema-tools' }, button));
+      view.el.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && fullscreen.isFull()) { e.preventDefault(); fullscreen.toggle(false); }
+      });
+      view.closeFullscreen = () => fullscreen.toggle(false);
+      view.dispose = () => fullscreen.dispose();
     },
     addRow(r) { if (r.rows >= 4) { toast('Bir network en fazla 4 kol içerebilir.'); return; } r.rows++; r.cells.push(Array(COLS).fill(null)); r.coils.push(null); this.renderMain(); },
     delRow(r) { r.rows--; r.cells.pop(); r.coils.pop(); r.v = r.v.filter(k => +k.split(':')[0] < r.rows - 1); this.renderMain(); },
@@ -1008,10 +1036,12 @@
     picker() {
       const done = store.get('plcDone', {}), mine = store.get('plcs', []);
       const known = PROGS.some(x => x.id === this.p.id) || SCENES.some(x => x.id === this.p.id) || mine.some(x => x.id === this.p.id);
+      const sceneOption = x => h('option', { value: x.id, selected: this.p.id === x.id }, (done[x.id] ? '✓ ' : '') + x.name);
       const sel = h('select', { id: 'plc-prog', 'aria-label': 'Program ya da süreç sahnesi', onchange: e => { const v = e.target.value; if (v) this.pickProg(v); } },
         known ? null : h('option', { value: '', selected: true }, 'Program seç…'),
         h('optgroup', { label: 'Örnekler' }, PROGS.map(x => h('option', { value: x.id, selected: this.p.id === x.id }, x.name))),
-        h('optgroup', { label: 'Süreç sahneleri (animasyonlu)' }, SCENES.map(x => h('option', { value: x.id, selected: this.p.id === x.id }, (done[x.id] ? '✓ ' : '') + x.name))),
+        h('optgroup', { label: 'Süreç sahneleri (animasyonlu)' }, SCENES.filter(x => !fieldProjects.scenes.includes(x)).map(sceneOption)),
+        h('optgroup', { label: 'Saha uygulamaları' }, fieldProjects.scenes.map(sceneOption)),
         mine.length ? h('optgroup', { label: 'Programlarım' }, mine.map(x => h('option', { value: x.id, selected: this.p.id === x.id }, x.name))) : null,
         h('option', { value: '__new' }, '+ Boş program'));
       return h('div', { class: 'plcx-pick' }, h('label', { class: 'field' }, h('span', null, 'Program ya da süreç sahnesi'), sel),
@@ -1049,7 +1079,9 @@
       const stage = h('div', { class: 'plcx-stage' }, h('div', { class: 'plcx-view' }, this.svgHost), def.hmi ? this.hmiPanel(def.hmi) : null);
       this.hmiRefs = def.hmi ? this.hmiRefs : null;
       this.drawScene();
-      return h('section', { class: 'plcx-scene', 'aria-label': def.name + ' süreç sahnesi' }, bar, stage, this.infoBlock(def));
+      return h('section', { class: 'plcx-scene', 'aria-label': def.name + ' süreç sahnesi' }, bar,
+        fieldProjects.scenes.includes(def) ? h('p', { class: 'small muted' }, def.motor ? 'Önce F2 kumanda ve F1 güç sigortalarını açın.' : 'Önce F2 kumanda sigortasını açın.') : null,
+        stage, this.infoBlock(def));
     },
     fieldOutputs() { return root.PL.PlcPano.outputState(this, this.motorGroups).field; },
     drawScene() {
@@ -1232,6 +1264,6 @@
   };
   function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
-  PLC.PROGS = PROGS; PLC.SCENES = SCENES; PLC.WORLDS = WORLDS; PLC.core = { newMem, scanCore, simNew, simStep, sceneProgram, bitOf, COLS };
+  PLC.PROGS = PROGS; PLC.SCENES = SCENES; PLC.FIELD_SCENES = fieldProjects.scenes; PLC.WORLDS = WORLDS; PLC.core = { newMem, scanCore, simNew, simStep, sceneProgram, bitOf, COLS };
   root.PLC = PLC;
 })(window);

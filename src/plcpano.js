@@ -156,12 +156,13 @@
   function panoTab(plc) {
     const el = document.createElement('div'); el.className = 'pv-wrap';
     const box = document.createElement('div'); box.className = 'plc-pano-box'; const host = document.createElement('div'); box.appendChild(host); el.appendChild(box);
-    const note = document.createElement('p'); note.className = 'small muted pv-note'; note.textContent = 'Pano: üst rayda güç devresi (F1, F2, kontaktör, termik), ortada PLC, altta klemensler. Tekerlek / sıkıştır: yakınlaş, sürükle: kaydır.'; el.appendChild(note);
+    const note = document.createElement('p'); note.className = 'small muted pv-note'; note.textContent = 'Tekerlekle yakınlaştırın, sürükleyerek gezinin. Kabloyu seçip uçlarını birlikte izleyin.'; el.appendChild(note);
     const view = makeView(host, plc); let last = performance.now();
     requestAnimationFrame(() => { if (host.isConnected) view.fit(); });
     return {
       el, view,
       update() { const now = performance.now(); view.update(Math.min(0.1, (now - last) / 1000)); last = now; },
+      closeFullscreen() { view.toggleFull(false); },
       dispose() { view.dispose(); }
     };
   }

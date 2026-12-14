@@ -7,7 +7,7 @@ const data = new Map();
 global.localStorage = { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v) };
 require('../src/ui.js');
 global.PL = require('../src/engine.js');
-for (const name of ['presets', 'norm', 'board', 'power', 'panel', 'panelinfo', 'plcview', 'plcpano', 'plc', 'learn', 'lab']) {
+for (const name of ['presets', 'norm', 'board', 'power', 'panel', 'panelinfo', 'plcview', 'plcpano', 'plc-projects', 'plc', 'learn', 'lab']) {
   require('../src/' + name + '.js');
 }
 
@@ -75,6 +75,126 @@ for (const preset of PL.PRESETS) {
     }
   });
 }
+
+
+test('Kumanda paftası kontak tablosu için boşluk ayırmadan dikey alana sığar', () => {
+  settings();
+  const c = PL.normalize(PL.getPreset('muhurleme'));
+  const compact = PL.Norm.controlFrame(c);
+  const [x0, y0, x1, y1] = PL.Norm.contentBox(c);
+  const old = PL.Norm.frame([x0 - 3.4, y0 - 0.6, x1 + 1.6, y1 + 0.9 + 4 * 0.55 + 0.6], { project: c.name, title: 'Kumanda devresi', page: 2, total: 2 });
+  assert.ok(compact.fr.box[3] < old.box[3]);
+  const layer = () => ({ innerHTML: '', querySelectorAll: () => [] });
+  const board = Object.assign(Object.create(PL.Board.prototype), {
+    c, sim: new PL.Sim(c),
+    gF: layer(), gW: layer(), gP: layer(), gL: layer(),
+    o: { fitInsets: () => ({ top: 38, bottom: 54 }) },
+    svg: { getBoundingClientRect: () => ({ width: 760, height: 430 }) },
+    drawOver() {}, update() {}, applyView() {}
+  });
+  board.render();
+  assert.doesNotMatch(board.gL.innerHTML, /class="mirror"/);
+  assert.match(board.gL.innerHTML, /class="sub xref"/);
+  board.fit();
+  const [, top, , bottom] = board.bounds();
+  const screenY = y => board.view.y + y * PL.G * board.view.k;
+  assert.ok(screenY(top) >= 38 && screenY(bottom) <= 430 - 54);
+});
+
+test('Pano yakınlaştırması imleç noktasını sabit tutar ve sığdırma görünümü geri getirir', () => {
+  const rect = { width: 920, height: 460 };
+  const panel = Object.assign(Object.create(PL.PanelView.prototype), {
+    full: [0, 0, 800, 680], vb: [0, 0, 800, 680],
+    svg: { getBoundingClientRect: () => rect }, apply() {}
+  });
+  const underCursor = (x, y) => {
+    const [left, top, width, height] = panel.vb;
+    const k = panel.scale(rect);
+    return [left + width / 2 + (x - rect.width / 2) * k, top + height / 2 + (y - rect.height / 2) * k];
+  };
+  const before = underCursor(694, 196);
+  panel.zoom(1.8, 694, 196);
+  assert.ok(panel.vb[2] < panel.full[2]);
+  underCursor(694, 196).forEach((coord, i) => assert.ok(Math.abs(coord - before[i]) < 1e-8));
+  panel.zoom(100, 694, 196);
+  assert.equal(panel.vb[2], 80);
+  panel.fit();
+  assert.deepEqual(panel.vb, panel.full);
+});
+
+const fieldRelays = id => {
+  const c = PL.normalize(PL.getPreset('saha-' + id));
+  const sim = new PL.Sim(c, true);
+  assert.ok(c.parts.filter(p => p.t === 'fuse').every(p => !sim.fuseOn(p.id)));
+  if (c.power) assert.ok(sim.motor.off);
+  for (const p of c.parts.filter(p => p.t === 'fuse')) sim.setFuse(p.id, true);
+  if (c.power) sim.setMain(true);
+  const behave = (type, target, limit) => Lab.applyAct.call({ c, sim }, { type, target, limit });
+  const push = target => { behave('press', target); behave('release', target); };
+  const limit = (target, on) => behave(on ? 'press' : 'release', target, true);
+  const wait = sec => { for (let i = 0; i < Math.round(sec * 20); i++) sim.tick(0.05); };
+  return {
+    sim, behave, push, limit, wait,
+    coil: name => !!sim.coil[name],
+    lamp: name => sim.lampLevel(c.parts.find(p => p.name === name)) > 0.9
+  };
+};
+
+test('Saha röleleri: Jog kesilir ve bırakmadan yeniden çekmez', () => {
+  const f = fieldRelays('adimla');
+  f.behave('press', 'S2'); assert.ok(f.coil('K1'));
+  f.wait(1.9); assert.ok(f.coil('K1'));
+  f.wait(0.3); assert.ok(!f.coil('K1') && f.lamp('H1'));
+  f.wait(3); assert.ok(!f.coil('K1'));
+  f.behave('release', 'S2'); assert.ok(!f.lamp('H1'));
+  f.behave('press', 'S2'); assert.ok(f.coil('K1'));
+});
+
+test('Saha röleleri: akış gelmeden üretim izni oluşmaz', () => {
+  const f = fieldRelays('aspirasyon');
+  f.behave('toggle', 'S1'); assert.ok(f.coil('K1') && !f.lamp('H1'));
+  f.wait(2.9); assert.ok(!f.lamp('H2'));
+  f.wait(0.25); assert.ok(f.lamp('H2'));
+  f.limit('B1', true); assert.ok(f.lamp('H1') && !f.lamp('H2'));
+  f.behave('toggle', 'S1'); assert.ok(!f.coil('K1') && !f.lamp('H1'));
+});
+
+test('Saha röleleri: filtre alarmı koşul düzelene kadar silinemez', () => {
+  const f = fieldRelays('filtre');
+  f.limit('B1', true); f.push('S1'); assert.ok(f.lamp('H1'));
+  f.limit('B1', false); assert.ok(f.lamp('H1'));
+  f.push('S1'); assert.ok(!f.lamp('H1'));
+});
+
+test('Saha röleleri: üst seviye ve zaman aşımı pompayı farklı koşullarda durdurur', () => {
+  const f = fieldRelays('dolum-zaman');
+  f.push('S2'); assert.ok(f.coil('K1')); f.wait(1);
+  f.limit('B1', true); assert.ok(!f.coil('K1') && !f.lamp('H1'));
+  f.limit('B1', false); assert.ok(!f.coil('K1'));
+  f.push('S2'); f.wait(7.9); assert.ok(f.coil('K1'));
+  f.wait(0.3); assert.ok(!f.coil('K1') && f.lamp('H1'));
+  f.push('S2'); assert.ok(!f.coil('K1'));
+  f.push('S3'); assert.ok(!f.lamp('H1') && !f.coil('K1'));
+  f.push('S2'); assert.ok(f.coil('K1'));
+});
+
+test('Saha röleleri: açık kapıda fan kesilir ve alarm gecikmeli yanar', () => {
+  const f = fieldRelays('soguk-oda');
+  f.limit('B2', true); assert.ok(f.coil('K1'));
+  f.limit('B1', true); assert.ok(!f.coil('K1'));
+  f.wait(4.9); assert.ok(!f.lamp('H1'));
+  f.wait(0.3); assert.ok(f.lamp('H1'));
+  f.limit('B1', false); assert.ok(f.coil('K1') && !f.lamp('H1'));
+});
+
+test('Saha röleleri: Stop kalkış ikazı süresinde de çalışmayı iptal eder', () => {
+  const f = fieldRelays('on-ikaz');
+  f.push('S2'); assert.ok(f.lamp('H1') && !f.coil('K1')); f.wait(2);
+  f.push('S1'); f.wait(5); assert.ok(!f.lamp('H1') && !f.coil('K1'));
+  f.push('S2'); f.wait(3.9); assert.ok(f.lamp('H1') && !f.coil('K1'));
+  f.wait(0.3); assert.ok(!f.lamp('H1') && f.coil('K1'));
+  f.push('S1'); assert.ok(!f.coil('K1'));
+});
 
 for (const task of PL.TASKS) {
   test('Arıza modeli ve pano: ' + task.id, () => {
@@ -178,7 +298,53 @@ const advance = (s, seconds) => {
 const press = (s, i) => { s.pressed[i] = true; advance(s, 0.05); s.pressed[i] = false; advance(s, 0.05); };
 const hmi = (s, i) => { s.world.M[i] = true; advance(s, 0.05); s.world.M[i] = false; advance(s, 0.05); };
 
+const twoItems = s => {
+  press(s, 1);
+  s.world.act('block'); s.world.act('add'); advance(s, 3);
+  assert.ok(s.mem.Q[2]);
+  s.world.act('add'); advance(s, 3);
+  assert.deepEqual(s.mem.Q.slice(0, 3), [false, false, true]);
+  assert.equal(s.world.out, 0);
+  assert.ok(s.world.zones.every(p => p !== null));
+};
+const dosing = s => {
+  hmi(s, 6); assert.deepEqual(s.mem.Q.slice(0, 3), [true, false, false]);
+  advance(s, 3); assert.deepEqual(s.mem.Q.slice(0, 3), [false, true, false]);
+};
+const storm = s => {
+  press(s, 1); s.world.act('storm'); advance(s, 12);
+  assert.deepEqual(s.mem.Q.slice(0, 2), [true, true]);
+};
+const valves = (s, ...q) => assert.deepEqual(s.mem.Q.slice(0, 3), q);
 const exercises = {
+  'sc-saha-birikim': s => {
+    twoItems(s); s.world.act('add'); s.world.act('block');
+    advance(s, 2); assert.equal(s.world.out, 1);
+    advance(s, 5); assert.equal(s.world.out, 2);
+    assert.deepEqual(s.world.zones, [null, null]);
+  },
+  'sc-saha-tartim': s => {
+    dosing(s); hmi(s, 7); valves(s, false, false, false);
+    const mass = s.world.mass; advance(s, 1); assert.equal(s.world.mass, mass);
+    hmi(s, 6); advance(s, 5.1); assert.ok(s.world.mass >= 10 && s.world.mass < 10.04);
+    valves(s, false, false, true);
+    hmi(s, 6); valves(s, false, false, true);
+  },
+  'sc-saha-terfi': s => {
+    press(s, 1); advance(s, 8); assert.deepEqual(s.mem.Q.slice(0, 2), [true, false]);
+    advance(s, 7); assert.deepEqual(s.mem.Q.slice(0, 2), [false, false]); assert.ok(s.mem.M[4]);
+    advance(s, 8); assert.deepEqual(s.mem.Q.slice(0, 2), [false, true]);
+    advance(s, 8); assert.deepEqual(s.mem.Q.slice(0, 2), [false, false]); assert.ok(!s.mem.M[4]);
+  },
+  'sc-saha-tersyikama': s => {
+    press(s, 1); valves(s, true, false, false);
+    s.world.act('dirty'); advance(s, 2); valves(s, false, true, false);
+    s.world.act('water'); advance(s, 0.1); valves(s, false, false, false);
+    s.world.act('water'); advance(s, 0.5); valves(s, false, false, false);
+    press(s, 1); valves(s, false, true, false);
+    advance(s, 4); valves(s, false, false, true);
+    advance(s, 3); valves(s, true, false, false);
+  },
   'plc-muhur': s => { press(s, 1); assert.ok(s.mem.Q[0]); press(s, 0); assert.ok(!s.mem.Q[0]); },
   'plc-ilerigeri': s => { press(s, 1); press(s, 2); assert.deepEqual(s.mem.Q.slice(0, 2), [true, false]); press(s, 0); press(s, 2); assert.deepEqual(s.mem.Q.slice(0, 2), [false, true]); },
   'plc-ton': s => { press(s, 1); assert.deepEqual(s.mem.Q.slice(0, 2), [true, false]); advance(s, 5); assert.ok(s.mem.Q[1]); press(s, 0); assert.ok(!s.mem.Q[1]); },
@@ -203,6 +369,7 @@ for (const [p, world] of programs) {
     const s = simNew(p, world);
     advance(s, 0.2);
     exercises[p.id](s);
+    if (world) assert.doesNotMatch(s.world.svg(s), /(?:NaN|undefined|Infinity)/);
     s.running = false;
     advance(s, 0.05);
     assert.ok(!s.mem.Q.some(Boolean));
@@ -376,6 +543,29 @@ const before = (s, coil, ...rungs) => {
 const byCoil = (s, a, t = 'out') => s.p.rungs.find(r => r.coils.some(c => c?.a === a && c.t === t));
 const changeTime = (s, a, p, t = 'ton') => { byCoil(s, a, t).coils.find(c => c?.a === a).p = p; };
 const exercisesByScene = {
+  'sc-saha-birikim': [s => {
+    twoItems(s); s.world.act('block'); press(s, 0);
+    assert.ok(!s.mem.Q.some(Boolean)); advance(s, 5); assert.equal(s.world.out, 0);
+    press(s, 1); advance(s, 6); assert.equal(s.world.out, 2);
+  }],
+  'sc-saha-tartim': [s => {
+    dosing(s); s.world.act('vessel'); advance(s, 0.1); valves(s, false, false, false);
+    s.world.act('vessel'); advance(s, 0.1); valves(s, false, false, false);
+    hmi(s, 6); assert.ok(s.mem.Q[0]); press(s, 0); valves(s, false, false, false);
+  }],
+  'sc-saha-terfi': [s => {
+    storm(s); press(s, 0); assert.ok(!s.mem.Q[0] && !s.mem.Q[1]);
+    advance(s, 1.5); assert.ok(!s.mem.Q[0] && !s.mem.Q[1]);
+    press(s, 1); assert.ok(s.mem.Q[0] && s.mem.Q[1]);
+    s.world.act('storm'); advance(s, 5); assert.ok(!s.mem.Q[0] && !s.mem.Q[1]);
+    assert.ok(s.world.level < 0.3 && !s.mem.M[3]);
+  }],
+  'sc-saha-tersyikama': [s => {
+    changeTime(s, 'T0', 6); press(s, 1); s.world.act('dirty');
+    for (let i = 0; i < 118; i++) { advance(s, 0.05); valves(s, false, true, false); }
+    advance(s, 0.2); valves(s, false, false, true);
+    advance(s, 3); valves(s, true, false, false);
+  }],
   'sc-trafik': [
     s => { changeTime(s, 'T0', 6); press(s, 0); advance(s, 4); assert.ok(s.mem.Q[2]); advance(s, 2.1); assert.ok(s.mem.Q[1]); },
     s => {

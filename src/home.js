@@ -308,7 +308,19 @@
         shown += items.length;
         el.append(h('h4', { class: 'sec-sub' }, sec), h('div', { class: 'dgrid' }, items.map(card)));
       }
-      if (!shown) el.append(h('p', { class: 'empty' }, 'Bu aramayla eşleşen hazır devre yok. Farklı bir sözcük deneyin ya da süzgeci “Hepsi” yapın.'));
+      const plcProjects = root.PLC.FIELD_SCENES.filter(p =>
+        okF({ power: p.motor, scene: true, steps: p.steps }) &&
+        okQ(hay(p.name, p.desc, 'PLC Ladder saha uygulamaları', p.hmi ? 'HMI' : '')));
+      if (plcProjects.length) {
+        el.append(h('h4', { class: 'sec-sub' }, 'PLC saha uygulamaları'),
+          h('div', { class: 'dgrid' }, plcProjects.map(p => h('button', {
+            class: 'dcard task',
+            onclick: () => { root.App.go('plc'); root.PLC.pickProg(p.id); }
+          }, h('div', { class: 'dbody' },
+            h('h4', null, p.name), h('p', { class: 'small muted' }, p.desc),
+            h('div', { class: 'dpills' }, h('span', { class: 'pill' }, p.hmi ? 'PLC ve HMI' : 'PLC ve süreç sahnesi')))))));
+      }
+      if (!shown && !plcProjects.length) el.append(h('p', { class: 'empty' }, 'Bu aramayla eşleşen hazır devre yok. Farklı bir sözcük deneyin ya da süzgeci “Hepsi” yapın.'));
 
       // arıza görevleri
       if (this.f === 'hepsi') {

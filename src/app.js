@@ -20,7 +20,7 @@
       document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => this.go(b.dataset.go)));
       document.getElementById('settings-btn').addEventListener('click', () => this.settings());
       const prevLast = root.UI.store.get('last', null);
-      root.Lab.openPreset('muhurleme');   // arka planda hazır dursun; “kaldığım yer” kaydını bozmasın
+      root.Lab.openPreset('muhurleme', { background: true });
       root.UI.store.set('last', prevLast);
       if (!prevLast) root.UI.store.set('recent', []);
       window.addEventListener('hashchange', () => this.fromHash());
@@ -72,6 +72,11 @@
         } }]);
     },
     go(view, silent) {
+      if (view !== 'lab') {
+        root.Lab.controlFullscreen?.toggle(false);
+        root.Lab.pano?.toggleFull(false);
+      }
+      if (view !== 'plc') root.PLC.vw?.closeFullscreen?.();
       document.querySelectorAll('.view').forEach(v => (v.hidden = v.id !== 'view-' + view));
       document.querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === view; b.classList.toggle('active', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
       if (view === 'lab' && root.Lab.board) requestAnimationFrame(() => root.Lab.board.needFit && root.Lab.board.fit());
