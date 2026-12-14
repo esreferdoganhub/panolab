@@ -3,7 +3,7 @@
 Tarayıcıda çalışan, kurulum gerektirmeyen eğitim aracı. Kodu, tasarımı ve devre çizimleri sıfırdan yazılmıştır.
 
 ## Kullanım
-- `dist/panolab.html` dosyasını çift tıklayıp tarayıcıda açın. İnternet yalnızca yazı tipleri için gerekir.
+- Yerelde kullanmak için `python3 build.py` ile `dist/panolab.html` dosyasını üretin ve tarayıcıda açın. İnternet yalnızca yazı tipleri için gerekir.
 - Elle çalıştırmaya başlamadan önce gerekli güç ve kumanda sigortalarını 0/OFF konumundan I/ON konumuna alın. Hazır anlatımlar kendi başlangıç koşullarıyla oynatılır.
 - Üst çubuktaki **Ses açık / Ses kapalı** düğmesi efektleri yönetir. Efektler ilk tıklama veya tuşa basma sonrasında çalışır.
 - Öğrencilerle paylaşmak için bu tek dosyayı herhangi bir statik barındırmaya yükleyin (GitHub Pages, Netlify Drop vb.). O zaman “Paylaşım kodu” penceresindeki bağlantılar da doğrudan açılır.

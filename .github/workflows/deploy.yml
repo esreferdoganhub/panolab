@@ -34,7 +34,7 @@ jobs:
         run: |
           python3 build.py
           install -D -m 644 dist/panolab.html site/index.html
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
