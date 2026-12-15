@@ -1,5 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { test } = require('node:test');
 
 global.window = global;
@@ -24,6 +26,9 @@ test('Öğren kataloğunda eleman kimlikleri, çizim araçları ve örnek yollar
     const art = PL.DeviceArt.svg(entry.id, 0, 0, 100, 100);
     assert.match(art, /data-device-art=/, entry.name);
     assert.doesNotMatch(art, /<image|data:image|http/);
+    if (!PL.componentPreview(entry.id).includes('data-reference-device=')) {
+      assert.ok(fs.existsSync(path.join(__dirname, '../src/assets/device-art', entry.id + '.webp')), entry.name);
+    }
     assert.ok(['plc', 'vfd', 'ges'].includes(entry.example) ||
       PL.PRESETS.some(preset => preset.id === entry.example) ||
       PLC.SCENES.some(scene => scene.id === entry.example), entry.example);
@@ -34,12 +39,13 @@ test('Kablolanmamış yeni elemanlar SVG, mevcut sigorta ve kontaktör özgün p
   settings();
   const prototypes = [
     ['coil', 'K1'], ['relay', 'K2'], ['fuse', 'F1'], ['timer', 'KT1'], ['lamp', 'H1'],
-    ['solenoid', 'Y1'], ['btnNO', 'S1'], ['ls', 'B1', 'prox'], ['ls', 'B2', 'cap']
+    ['solenoid', 'Y1'], ['btnNO', 'S1'], ['ls', 'B1', 'prox'], ['ls', 'B2', 'cap'],
+    ['estop', 'S2'], ['sel1', 'S3'], ['ls', 'B3'], ['lsnc', 'B4', 'float']
   ];
   const circuit = PL.normalize({
     name: 'Karma pano yerleşimi', mine: true, vectorPanel: true, wires: [],
     parts: prototypes.map(([t, name, kind], i) => ({
-      id: 'p' + i, t, name, kind, newBody: i === 1 || i === 5 || i === 8, x: i * 5, y: 5, r: 0
+      id: 'p' + i, t, name, kind, newBody: true, x: i * 5, y: 5, r: 0
     }))
   });
   const { svg, ports } = PL.panoInternal.render(circuit);
@@ -48,6 +54,9 @@ test('Kablolanmamış yeni elemanlar SVG, mevcut sigorta ve kontaktör özgün p
     assert.ok(svg.includes('data-device-art="' + art + '"'));
     assert.ok(svg.includes('href="#pl-device-' + art + '"'));
     assert.ok(PL.componentPreview(art).includes('href="#pl-device-' + art + '"'));
+  }
+  for (const art of ['kumanda-butonlari', 'acil-stop-butonu', 'secici-anahtar', 'sinyal-lambasi', 'limit-switch', 'flator']) {
+    assert.ok(svg.includes('data-device-art="' + art + '"'), art);
   }
   for (const sprite of ['contactor', 'breaker', 'timer', 'plc']) assert.ok(svg.includes('href="#ref-' + sprite + '"'));
   assert.match(PL.componentPreview('kontaktor'), /href="#ref-contactor"/);

@@ -1062,3 +1062,24 @@ body:has(.viewport-fs) { overflow: hidden; }
 .pano .dev .device-art .art-connector { display: none; }
 .pano .d-lamp:not(.lit) .device-lens { filter: brightness(.58); }
 .pano .pbh.on .device-lens { filter: brightness(.75); }
+.pano .field-photo { --device-hue: 0deg; --device-level: 1; }
+.device-art .device-stop { filter: hue-rotate(-140deg); }
+.pano .field-photo.stop { --device-hue: -140deg; }
+.pano .field-photo.on { --device-level: .73; }
+.pano .field-photo .device-art { filter: hue-rotate(var(--device-hue)) brightness(var(--device-level)); }
+.pano .field-photo .photo-position { opacity: .55; }
+.pano .field-photo:not(.pos1, .pos2) .pos-0,
+.pano .field-photo.pos1 .pos-1, .pano .field-photo.pos2 .pos-2 { opacity: 1; text-decoration: underline; }
+.pano .selector-face { clip-path: circle(23px at 48px 48px); }
+.pano .selector-handle { transform: rotate(45deg); transform-origin: 48px 48px; transition: transform .15s; }
+.pano .pos1 .selector-handle { transform: rotate(0deg); }
+.pano .pos2 .selector-handle { transform: rotate(90deg); }
+.pano .lamp-photo { --lamp-hue: 0deg; --lamp-saturation: 1; --lamp-light: .68; }
+.pano .lamp-photo.red { --lamp-hue: -38deg; }
+.pano .lamp-photo.green { --lamp-hue: 78deg; }
+.pano .lamp-photo.blue { --lamp-hue: 164deg; }
+.pano .lamp-photo.white { --lamp-saturation: 0; }
+.pano .lamp-photo .device-art { filter: hue-rotate(var(--lamp-hue)) saturate(var(--lamp-saturation)) brightness(var(--lamp-light)); }
+.pano .lit .lamp-photo { --lamp-light: 1.35; }
+.pano .lamp-photo-glow { fill: var(--lc); opacity: 0; filter: blur(7px); }
+.pano .lit .lamp-photo-glow { opacity: .75; }

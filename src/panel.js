@@ -636,6 +636,10 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       s += `<rect class="face dkf" x="${x + 8}" y="${cy - 32}" width="${w - 16}" height="64" rx="3"/>`;
       for (let i = 0; i < 3; i++) { const bx = x + w * (i + 0.5) / 3; s += `<ellipse class="tcore" cx="${bx}" cy="${cy - 8}" rx="9" ry="14"/><ellipse class="tcore" cx="${bx}" cy="${cy - 8}" rx="4" ry="8"/>`; }
       s += `<text class="rt inv" x="${cx}" y="${cy + 24}" text-anchor="middle">OTO TRAFO ${e(d.rating)}</text>`;
+    } else if (d.kind === 'lamp' && d.part.newBody && !d.horn) {
+      const color = Object.hasOwn(LAMPC, d.part.color) ? d.part.color : 'white';
+      s += `<g class="lamp-photo ${color}" style="--lc:${LAMPC[color]}"><circle class="lamp-photo-glow" cx="${cx}" cy="${cy}" r="19"/>`
+        + PL.DeviceArt.svg('sinyal-lambasi', cx - 33, cy - 33, 66, 66) + '</g>';
     } else if (d.kind === 'lamp') {
       const k = d.horn ? 'horn' : (PL.LAMP && PL.LAMP[d.part.color] ? d.part.color : 'white'); const col = LAMPC[k]; const R = 15;
       let rays = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r0 = 25, r1 = i % 2 ? 31 : 36; rays += `M${(cx + r0 * Math.cos(a)).toFixed(1)} ${(cy + r0 * Math.sin(a)).toFixed(1)}L${(cx + r1 * Math.cos(a)).toFixed(1)} ${(cy + r1 * Math.sin(a)).toFixed(1)}`; }
@@ -654,6 +658,23 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
   }
 
   function render(c) { return renderModel(model(c)); }
+
+  function fieldDevicePhoto(f, x, y, red) {
+    if (!f.newBody || f.sw || f.solenoid || f.lamp || f.socket) return '';
+    const sensor = f.kind === 'cap' ? 'kapasitif-sensor' : f.kind === 'float' ? 'flator' : '';
+    if (f.ls && f.kind && !sensor) return '';
+    const [id, cls, action] = f.ls ? [sensor || 'limit-switch', 'lsh', 'ls']
+      : f.estop ? ['acil-stop-butonu', 'esh', 'sw']
+      : f.sel ? ['secici-anahtar', 'selh', 'sel']
+      : ['kumanda-butonlari', red ? 'pbh stop' : 'pbh', 'btn'];
+    const positions = String(f.label || 'El/0/Oto').split('/');
+    const caption = f.sel
+      ? [1, 0, 2].map((p, i) => `<text class="bht dk photo-position pos-${p}" x="${x + (i - 1) * 27}" y="${y + 26}" text-anchor="middle">${e(positions[i] || ['I', '0', 'II'][i])}</text>`).join('')
+      : `<text class="bht dk" x="${x}" y="${y + 26}" text-anchor="middle">${e(f.label || '')}</text>`;
+    return `<g class="${cls} field-photo" data-act="${action}:${e(f.name)}"><title>${e(f.label || f.tag)}</title>`
+      + `<rect x="${x - 34}" y="${y - 41}" width="68" height="84" rx="6" fill="transparent"/>`
+      + PL.DeviceArt.svg(id, x - 32, y - 43, 64, 64, { movingHandle: f.sel }) + caption + '</g>';
+  }
   function renderModel(M) {
     const mode = wireMode(); LIVE = mode === 'real-live'; REAL = mode !== 'simple';
     M.c = M.c || {}; setGeo(M); const { plateR } = layout(M); const RT = REAL ? plan(M, plateR, 20) : null;
@@ -786,15 +807,16 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
           s += screw(x, ty) + '<text class="tn" x="' + (x + 8) + '" y="' + (ty + 4) + '">' + e(t.num) + '</text>';
         });
         const hx = fx + f.w / 2; const red = /stop|dur/i.test(f.label) || (f.blocks.every(b => b.t === 'btnNC'));
+        const photo = fieldDevicePhoto(f, hx, hy, red);
         const glyph = f.kind === 'pressure' ? `<circle class="sg-d" cx="${hx}" cy="${hy - 32}" r="15"/><path class="sg-n" d="M${hx} ${hy - 32}L${hx + 8} ${hy - 40}"/><circle class="ls-p" cx="${hx}" cy="${hy - 32}" r="2.5"/>`
           : f.kind === 'temp' ? `<rect class="sg-d" x="${hx - 4}" y="${hy - 50}" width="8" height="30" rx="4"/><circle class="sg-b" cx="${hx}" cy="${hy - 18}" r="7"/><path class="sg-m" d="M${hx} ${hy - 18}V${hy - 42}"/>`
           : f.kind === 'prox' ? proxFace(hx - 40, hy - 44)
-          : f.kind === 'cap' && f.newBody ? PL.DeviceArt.svg('kapasitif-sensor', hx - 42, hy - 68, 84, 84)
           : f.kind === 'cap' ? `<rect class="sg-d" x="${hx - 16}" y="${hy - 45}" width="32" height="22" rx="8"/><path class="sg-m" d="M${hx - 4} ${hy - 42}v15m8-15v15"/>`
           : f.kind === 'srr' ? `<path class="sg-m" d="M${hx - 12} ${hy - 46}V${hy - 14}M${hx} ${hy - 46}V${hy - 20}M${hx + 12} ${hy - 46}V${hy - 26}"/>`
           : f.kind === 'float' ? `<ellipse class="sg-d" cx="${hx}" cy="${hy - 30}" rx="17" ry="9"/><path class="ls-l" d="M${hx} ${hy - 21}V${hy - 6}"/>`
           : `<g class="ls-arm" style="transform-origin:${hx}px ${hy - 6}px"><path class="ls-l" d="M${hx} ${hy - 6}V${hy - 42}"/><circle class="ls-r" cx="${hx}" cy="${hy - 44}" r="8"/></g>`;
-        if (f.ls) s += `<g class="lsh" data-act="ls:${e(f.name)}"><rect class="ls-b" x="${hx - 22}" y="${hy - 20}" width="44" height="40" rx="5"/>${glyph}<circle class="ls-p" cx="${hx}" cy="${hy - 6}" r="5"/><text class="bht dk" x="${hx}" y="${hy + 13}" text-anchor="middle">${e((f.label || '').toUpperCase().slice(0, 10))}</text></g>`;
+        if (photo) s += photo;
+        else if (f.ls) s += `<g class="lsh" data-act="ls:${e(f.name)}"><rect class="ls-b" x="${hx - 22}" y="${hy - 20}" width="44" height="40" rx="5"/>${glyph}<circle class="ls-p" cx="${hx}" cy="${hy - 6}" r="5"/><text class="bht dk" x="${hx}" y="${hy + 13}" text-anchor="middle">${e((f.label || '').toUpperCase().slice(0, 10))}</text></g>`;
         else if (f.solenoid && f.newBody) s += `<g class="fcoil" data-lamp="${e(f.name)}">`
           + PL.DeviceArt.svg('selenoid-valf', hx - 42, hy - 46, 84, 84) + '</g>';
         else if (f.solenoid) s += `<g class="fcoil" data-lamp="${e(f.name)}"><rect class="pb blue" x="${hx - 20}" y="${hy - 14}" width="40" height="26" rx="4"/><text class="pbt" x="${hx}" y="${hy + 3}" text-anchor="middle">VALF</text></g>`;
@@ -1218,7 +1240,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     }
     if (id === 'asenkron-motor') return frame(258, 102, motorFace(0, 0));
     if (id === 'enduktif-sensor') return frame(80, 25, proxFace(0, 0));
-    return PL.DeviceArt.svg(id, 0, 0, 132, 126);
+    return PL.DeviceArt.svg(id, 0, 0, 132, 126, { buttonPair: id === 'kumanda-butonlari' });
   }
 
   /* Kartlar için etkileşimsiz, tek seferlik pano resmi. crop: yalnız pano sacı (saha cihazları olmadan) */

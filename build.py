@@ -16,15 +16,21 @@ for name, (w, h) in {'breaker': (944, 1342), 'contactor': (832, 1576), 'panel': 
     js = js.replace(f'<!--ref-{name}-->', f'<image id="ref-{name}" width="{w}" height="{h}" href="data:image/png;base64,{data}"/>')
 svg_namespace = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', svg_namespace)
-device_symbols = []
-for name, (led_x, led_y) in {
+device_symbols = {}
+device_art_dir = src / 'assets' / 'device-art'
+indicators = {
     'role': (76, 79), 'selenoid-valf': (69, 45), 'kapasitif-sensor': (20, 48)
-}.items():
-    path = src / 'assets' / 'device-art' / f'{name}.svg'
+}
+for name in indicators:
+    path = device_art_dir / f'{name}.svg'
     svg = ET.parse(path).getroot()
     if svg.get('viewBox') != '0 0 96 96' or svg.find(f"{{{svg_namespace}}}g[@id='pl-device-{name}']") is None:
         raise ValueError(f'Invalid device artwork: {path.name}')
-    webp = base64.b64encode(path.with_suffix('.webp').read_bytes()).decode('ascii')
+    if not path.with_suffix('.webp').is_file():
+        raise FileNotFoundError(path.with_suffix('.webp'))
+for path in sorted(device_art_dir.glob('*.webp')):
+    name = path.stem
+    webp = base64.b64encode(path.read_bytes()).decode('ascii')
     # Render the surface in the SVG coordinate system with a separate live indicator.
     drawing = ET.Element(f'{{{svg_namespace}}}g', {'id': f'pl-device-{name}'})
     ET.SubElement(drawing, f'{{{svg_namespace}}}image', {
@@ -32,13 +38,15 @@ for name, (led_x, led_y) in {
         'href': f'data:image/webp;base64,{webp}',
         'style': 'clip-path:var(--equipment-image-clip,none)',
     })
-    ET.SubElement(drawing, f'{{{svg_namespace}}}circle', {
-        'cx': str(led_x), 'cy': str(led_y), 'r': '3.25',
-        'fill': '#7debb5', 'stroke': '#315943', 'stroke-width': '.75',
-        'style': 'opacity:var(--equipment-image-state,0)',
-    })
-    device_symbols.append(ET.tostring(drawing, encoding='unicode'))
-js = js.replace("/*detailed-equipment*/ ''", json.dumps(''.join(device_symbols), ensure_ascii=False))
+    if name in indicators:
+        led_x, led_y = indicators[name]
+        ET.SubElement(drawing, f'{{{svg_namespace}}}circle', {
+            'cx': str(led_x), 'cy': str(led_y), 'r': '3.25',
+            'fill': '#7debb5', 'stroke': '#315943', 'stroke-width': '.75',
+            'style': 'opacity:var(--equipment-image-state,0)',
+        })
+    device_symbols[name] = ET.tostring(drawing, encoding='unicode')
+js = js.replace('/*detailed-equipment*/ null', json.dumps(device_symbols, ensure_ascii=False))
 css = '\n'.join((src / f).read_text(encoding='utf-8') for f in ['style.css', 'plcx.css', 'vfd.css', 'ges.css', 'learn.css'])
 shell = (src / 'shell.html').read_text(encoding='utf-8')
 body = shell.replace('/*CSS*/', css).replace('/*JS*/', js.replace('</script', '<\\/script'))

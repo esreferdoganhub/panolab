@@ -528,7 +528,7 @@
         np.label = { prox: 'Endüktif', cap: 'Kapasitif', float: 'Flatör' }[g.kind] || np.label;
       }
       if (ty === 'fuse') this.sim.off[np.id] = true;
-      if (ty === 'relay' || ty === 'solenoid' || g.kind === 'cap') np.newBody = true;
+      if (['relay', 'solenoid', 'lamp', 'btnNO', 'btnNC', 'estop', 'sel1', 'sel2', 'ls', 'lsnc'].includes(ty)) np.newBody = true;
       c.parts.push(np);
       this.commit(np);
       this.select({ kind: 'part', id: np.id });

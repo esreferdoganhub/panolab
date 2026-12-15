@@ -1,8 +1,8 @@
 /* PanoLab cihaz gövdeleri — katalog ve pano için ortak SVG çizimleri. */
 (function (PL) {
   'use strict';
-  const detailed = new Set(['role', 'selenoid-valf', 'kapasitif-sensor']);
-  const detailedDefs = /*detailed-equipment*/ '';
+  const detailed = /*detailed-equipment*/ null;
+  const standalone = new Set(['role', 'selenoid-valf', 'kapasitif-sensor']);
   const shades = {
     charcoal: ['#798284', '#4f595c', '#2b3032'],
     pale: ['#e4e6e1', '#bfc5bf', '#89918d'],
@@ -11,7 +11,7 @@
     chrome: ['#f7f8ee', '#aeb6af', '#555f5c']
   };
   const paint = name => `url(#equipment-${name})`;
-  const defs = detailedDefs + Object.entries(shades).map(([id, colors]) =>
+  const defs = Object.values(detailed || {}).join('') + Object.entries(shades).map(([id, colors]) =>
     `<linearGradient id="equipment-${id}" x2="0" y2="100%"><stop stop-color="${colors[0]}"/><stop offset=".48" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/></linearGradient>`
   ).join('') + '<radialGradient id="equipment-reflection" cx=".34" cy=".27" r=".78"><stop stop-color="#fff" stop-opacity=".58"/><stop offset=".48" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#10191d" stop-opacity=".48"/></radialGradient>';
 
@@ -116,11 +116,18 @@
 
   function svg(id, x, y, width, height, options = {}) {
     const draw = views[id];
-    const isDetailed = detailed.has(id);
+    const isDetailed = detailed ? Object.hasOwn(detailed, id) : standalone.has(id);
     if (!draw && !isDetailed) return '';
-    const drawing = isDetailed
+    let drawing = isDetailed
       ? `<use href="#pl-device-${id}"${options.connectors === false ? ' style="--equipment-image-clip:inset(0 0 6.5% 0)"' : ''}/>`
       : draw(options);
+    if (id === 'secici-anahtar' && isDetailed && options.movingHandle) {
+      drawing += '<g class="selector-face"><use class="selector-handle" href="#pl-device-secici-anahtar"/></g>';
+    }
+    if (id === 'kumanda-butonlari' && isDetailed && options.buttonPair) {
+      drawing = '<use href="#pl-device-kumanda-butonlari" transform="translate(-16 7) scale(.85)"/>'
+        + '<use class="device-stop" href="#pl-device-kumanda-butonlari" transform="translate(30 7) scale(.85)"/>';
+    }
     return `<svg class="device-art" data-device-art="${id}" x="${x}" y="${y}" width="${width}" height="${height}" viewBox="0 0 96 96" aria-hidden="true">${drawing}</svg>`;
   }
 
