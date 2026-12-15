@@ -518,21 +518,27 @@
       const m = hFirst ? [b[0], a[1]] : [a[0], b[1]];
       return [[a[0], a[1], m[0], m[1]], [m[0], m[1], b[0], b[1]]];
     }
+    placePart(g) {
+      const c = this.c;
+      const ty = g.t;
+      const np = { id: PL.nextId(c, 'p'), t: ty, x: g.x, y: g.y, r: PL.TYPES[ty].one ? 0 : g.r };
+      Object.assign(np, this.defaults(ty));
+      if (g.kind) {
+        np.kind = g.kind;
+        np.label = { prox: 'Endüktif', cap: 'Kapasitif', float: 'Flatör' }[g.kind] || np.label;
+      }
+      if (ty === 'fuse') this.sim.off[np.id] = true;
+      c.parts.push(np);
+      c.vectorPanel = true;
+      this.commit(np);
+      this.select({ kind: 'part', id: np.id });
+      return np;
+    }
     editDown(e, gx, gy, drag, p) {
       const c = this.c; const t = this.tool;
       if (t.startsWith('place:')) {
         this.hover(gx, gy);
-        const g = this.ghost; const ty = g.t;
-        const np = { id: PL.nextId(c, 'p'), t: ty, x: g.x, y: g.y, r: PL.TYPES[ty].one ? 0 : g.r };
-        Object.assign(np, this.defaults(ty));
-        if (g.kind) {
-          np.kind = g.kind;
-          np.label = { prox: 'Endüktif', cap: 'Kapasitif', float: 'Flatör' }[g.kind] || np.label;
-        }
-        if (ty === 'fuse') this.sim.off[np.id] = true;
-        c.parts.push(np);
-        this.commit(np);
-        this.select({ kind: 'part', id: np.id });
+        this.placePart(this.ghost);
         return;
       }
       if (t === 'wire') {

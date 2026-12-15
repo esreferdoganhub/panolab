@@ -112,7 +112,7 @@
       this.power = new PL.PowerPanel(h('div'));
       this.pwPage = new PL.PowerPage(this.pwPageEl);
       this.scene = new PL.Scene(this.sceneEl, a => this.onAction(a));
-      this.pano = new PL.PanelView(this.panoEl, { onAction: a => this.onAction(a), controls: true, fullscreen: this.controlFullscreen });
+      this.pano = new PL.PanelView(this.panoEl, { onAction: a => this.onAction(a), controls: true, fullscreen: this.controlFullscreen, canOperate: () => this.mode === 'run' });
       this.renderLib();
       document.addEventListener('keydown', e => this.key(e));
       let last = performance.now();
@@ -151,13 +151,12 @@
         root.App.go('lab');
       } else this.newCircuit();
     },
-    newCircuit(tool) {
+    newCircuit() {
       const c = { id: 'my-' + uid(), name: 'Yeni devre', desc: '', parts: [], wires: [], faults: [], seq: 0, power: null, steps: [], mine: true };
       c.parts.push({ id: 'p1', t: 'L', x: 2, y: 2, r: 0, name: 'L1' }, { id: 'p2', t: 'N', x: 2, y: 16, r: 0, name: 'N' });
       c.wires.push({ id: 'w3', x1: 2, y1: 2, x2: 14, y2: 2 }, { id: 'w4', x1: 2, y1: 16, x2: 14, y2: 16 });
       c.seq = 4;
       this.open(c, { kind: 'lab', mode: 'edit' });
-      if (tool) this.selectPlacement(tool);
       toast('Elemanları yerleştirin, uçlarını telle bağlayın, ardından Çalıştır moduna geçin.');
     },
 
@@ -231,7 +230,7 @@
     },
     setPage(k) {
       if (k === 'power' && (!PL.Norm.pages(this.c).power || PL.Norm.pages(this.c).single)) k = 'control';
-      if ((k === 'power' || k === 'pano') && (this.mode === 'edit' || this.mode === 'meter' || this.mode === 'fault' || this.mode === 'mark')) { toast('Bu araç kumanda paftasında çalışır.'); k = 'control'; }
+      if ((k === 'power' || k === 'pano') && !(this.mode === 'edit' && k === 'pano') && (this.mode === 'edit' || this.mode === 'meter' || this.mode === 'fault' || this.mode === 'mark')) { toast('Bu araç kumanda paftasında çalışır.'); k = 'control'; }
       this.page = k;
       this.viewport.dataset.page = k;
       this.syncFullscreen();
@@ -254,7 +253,7 @@
 
     /* pano görünümü devre değiştiyse yeniden kurulur */
     mountPano() {
-      const sig = JSON.stringify([this.c.parts, this.c.wires, this.c.power, PL.Norm.settings()]);
+      const sig = JSON.stringify([this.c.parts, this.c.wires, this.c.power, this.c.mine, this.c.vectorPanel, PL.Norm.settings()]);
       if (sig === this.panoSig && this.pano.sim === this.sim) return;
       this.panoSig = sig; this.pano.mount(this.sim);
     },
@@ -273,7 +272,7 @@
       this.modeSeg.querySelectorAll('button').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
       if (m !== 'meter' && this.board.latched.size) { for (const n of this.board.latched) this.sim.press(n, false); this.board.latched.clear(); }
       this.board.setMode(m);
-      if (m !== 'run' && (this.page === 'power' || this.page === 'pano')) this.setPage('control');
+      if (m !== 'run' && (this.page === 'power' || (this.page === 'pano' && m !== 'edit'))) this.setPage('control');
       this.meterEl.hidden = m !== 'meter';
       if (m === 'meter' && this.meterEl._applyPos) requestAnimationFrame(this.meterEl._applyPos);
       this.palette.hidden = m !== 'edit';
@@ -285,10 +284,14 @@
     },
 
     /* ---------- palet ---------- */
-    selectPlacement(tool) {
-      const id = 'place:' + tool;
-      this.board.setTool(id);
-      this.markTool(id);
+    addCatalogPart(tool, newDraft = false) {
+      if (newDraft && !(this.kind === 'lab' && this.mode === 'edit' && this.c.mine)) this.newCircuit();
+      else if (newDraft) root.App.go('lab');
+      const [, top, right] = PL.Norm.contentBox(this.c);
+      const [type, kind] = tool.split(':');
+      const part = this.board.placePart({ t: type, kind, x: Math.ceil(right) + 4, y: Math.floor(top) + 4, r: 0 });
+      this.setPage('pano');
+      toast((part.name || part.ref) + ' panoya eklendi. Bağlamak için Tel çek aracını kullanın.');
     },
     checkCircuit() {
       const notes = root.Components.inspect(this.c);
@@ -298,10 +301,10 @@
     },
     renderPalette() {
       const p = this.palette; p.innerHTML = '';
-      const tool = (id, label, icon) => h('button', { class: 'ptool', 'data-tool': id, title: label, onclick: () => { this.board.setTool(id); this.markTool(id); } },
+      const tool = (id, label, icon) => h('button', { class: 'ptool', 'data-tool': id, title: label, onclick: () => { this.setPage('control'); this.board.setTool(id); this.markTool(id); } },
         h('span', { class: 'pic', html: icon }), h('span', { class: 'plabel' }, label));
       p.append(
-        h('button', { class: 'btn small', onclick: () => root.Components.browse({ insert: tool => this.selectPlacement(tool) }) }, 'Eleman kataloğu'),
+        h('button', { class: 'btn small', onclick: () => root.Components.browse({ insert: tool => this.addCatalogPart(tool) }) }, 'Eleman kataloğu'),
         h('button', { class: 'btn small', onclick: () => this.checkCircuit() }, 'Bağlantıları denetle'),
         tool('select', 'Seç / taşı', '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z" class="s"/></svg>'),
         tool('wire', 'Tel çek', '<svg viewBox="0 0 24 24"><path d="M3 18h7V6h11" class="s"/><circle cx="3" cy="18" r="2" class="s"/><circle cx="21" cy="6" r="2" class="s"/></svg>'),
@@ -321,11 +324,14 @@
         this.hist = this.hist.slice(0, this.histI + 1); this.hist.push(JSON.stringify(this.c));
         if (this.hist.length > 60) this.hist.shift(); this.histI = this.hist.length - 1;
       }
+      if (this.page === 'pano') this.mountPano();
       if (this.drawerTab === 'props' || this.drawerTab === 'tteach') this.renderDrawer();
     },
     restore(json) {
       const c = JSON.parse(json); Object.keys(this.c).forEach(k => delete this.c[k]); Object.assign(this.c, c);
-      this.sim.build(); this.board.sel = null; this.board.render(); this.renderDrawer();
+      this.sim.build(); this.board.sel = null; this.board.render();
+      if (this.page === 'pano') this.mountPano();
+      this.renderDrawer();
     },
     undo() { if (this.histI > 0) this.restore(this.hist[--this.histI]); },
     redo() { if (this.histI < this.hist.length - 1) this.restore(this.hist[++this.histI]); },

@@ -7,7 +7,7 @@ const data = new Map();
 global.localStorage = { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v) };
 require('../src/ui.js');
 global.PL = require('../src/engine.js');
-for (const name of ['presets', 'norm', 'board', 'power', 'panel', 'panelinfo', 'plcview', 'plcpano', 'plc-projects', 'plc', 'learn', 'components', 'lab']) {
+for (const name of ['presets', 'norm', 'board', 'power', 'deviceart', 'panel', 'panelinfo', 'plcview', 'plcpano', 'plc-projects', 'plc', 'learn', 'components', 'lab']) {
   require('../src/' + name + '.js');
 }
 
@@ -21,10 +21,30 @@ test('Öğren kataloğunda eleman kimlikleri, çizim araçları ve örnek yollar
       const type = tool.split(':')[0];
       assert.ok(PL.TYPES[type] && PL.SYM[type], tool);
     }
+    const art = PL.DeviceArt.svg(entry.id, 0, 0, 100, 100);
+    assert.match(art, /data-device-art=/, entry.name);
+    assert.doesNotMatch(art, /<image|data:image|http/);
     assert.ok(['plc', 'vfd', 'ges'].includes(entry.example) ||
       PL.PRESETS.some(preset => preset.id === entry.example) ||
       PLC.SCENES.some(scene => scene.id === entry.example), entry.example);
   }
+});
+
+test('Kablolanmamış çizim elemanları panoda katalogla aynı SVG gövdelerini kullanır', () => {
+  settings();
+  const prototypes = [
+    ['coil', 'K1', 'kontaktor'], ['relay', 'K2', 'role'], ['fuse', 'F1', 'otomat-sigorta'],
+    ['timer', 'KT1', 'zaman-rolesi'], ['lamp', 'H1', 'sinyal-lambasi'], ['solenoid', 'Y1', 'selenoid-valf'],
+    ['btnNO', 'S1', 'kumanda-butonlari'], ['ls', 'B1', 'enduktif-sensor', 'prox']
+  ];
+  const circuit = PL.normalize({
+    name: 'Boş pano yerleşimi', vectorPanel: true, wires: [],
+    parts: prototypes.map(([t, name, , kind], i) => ({ id: 'p' + i, t, name, kind, x: i * 5, y: 5, r: 0 }))
+  });
+  const { svg, ports } = PL.panoInternal.render(circuit);
+  assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
+  for (const [, , art] of prototypes) assert.match(svg, new RegExp('data-device-art="' + art + '"'));
+  assert.equal(ports.filter(p => /-(?:K1|K2|F1|KT1|H1|Y1|S1|B1):/.test(p.label)).length, 0);
 });
 
 test('Çizilen röle bobini NO kontağıyla selenoid valfi çalıştırır ve Stop bırakır', () => {

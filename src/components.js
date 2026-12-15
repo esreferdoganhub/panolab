@@ -3,12 +3,6 @@
   'use strict';
 
   const { h, modal } = root.UI;
-  const photos = /*component-photos*/ {};
-  const manufacturer = {
-    'tek-fazli-motor': 'https://static.weg.net/medias/downloadcenter/h52/h99/WEG-w22-single-phase-european-market-50069268-brochure-english-web.pdf#page=1',
-    'kumanda-trafosu': 'https://www.se.com/uk/en/product/ABL6TS16B/',
-    'dahlander-motor': 'https://vem.fi/en/product/vem-pole-changing-motors/'
-  };
   const groups = ['Koruma ve besleme', 'Kumanda', 'Algılama', 'Motor ve yük', 'Kontrol ve enerji'];
   const entries = [
     [1, 'kontaktor', 'Kontaktör', 'Bobin çektiğinde NO kontak kapanır, NC kontak açılır. Yardımcı kontakları aynı bobin etiketiyle eşleştirin.', 'A1–A2 · 1/L1–2/T1 · 3/L2–4/T2 · 5/L3–6/T3', ['coil', 'no', 'nc'], 'kontaktor'],
@@ -72,28 +66,16 @@
       const results = entries.filter(entry => (group.value === '' || +group.value === entry.group)
         && query.every(token => normalized(entry.name + ' ' + entry.pins).includes(token)));
       grid.replaceChildren(...results.map(entry => {
-        const photo = photos[entry.id];
         const src = 'https://www.coilpath.app/malzemeler/' + entry.id + '/';
         const action = fn => () => { close(); fn(); };
-        const external = (label, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label);
-        const credit = photo ? [
-          external(photo.author, photo.source), ' · ', external(photo.license, photo.licenseURL)
-        ] : [];
-        const preview = photo?.data
-          ? h('figure', { class: 'component-photo' }, h('img', { src: photo.data, alt: entry.name + ' ürün örneği', loading: 'lazy' }),
-            h('figcaption', null, credit, photo.changed ? ' · küçültüldü' : ''))
-          : photo ? h('div', { class: 'component-photo component-photo-link' },
-            external('Ürün fotoğrafını aç', photo.imageURL || photo.source),
-            h('small', null, credit))
-          : manufacturer[entry.id] ? h('div', { class: 'component-photo component-photo-link' },
-            external('Üretici görselini aç', manufacturer[entry.id])) : null;
+        const preview = h('div', { class: 'component-preview', html: root.PL.DeviceArt.svg(entry.id, 0, 0, 110, 110) });
         return h('article', { class: 'component-card' }, preview,
           h('div', { class: 'component-text' },
             h('h3', null, entry.name), h('p', null, entry.description),
             h('p', { class: 'component-pins' }, entry.pins),
             h('div', { class: 'row wrap' }, entry.tools.map(tool => h('button', {
-              class: 'btn small', onclick: action(() => insert ? insert(tool) : root.Lab.newCircuit(tool))
-            }, (insert ? '' : 'Çizime ekle · ') + (toolNames[tool] || root.PL.TYPES[tool].label))),
+              class: 'btn small', onclick: action(() => insert ? insert(tool) : root.Lab.addCatalogPart(tool, true))
+            }, 'Ekle · ' + (toolNames[tool] || root.PL.TYPES[tool].label))),
             h('button', { class: 'btn small', onclick: action(() => example(entry.example)) }, 'Örneği aç'),
             h('a', { class: 'small', href: src, target: '_blank', rel: 'noopener noreferrer' }, 'Kaynak'))));
       }));
