@@ -1045,7 +1045,10 @@ body:has(.viewport-fs) { overflow: hidden; }
 .component-preview > .component-original { width: 132px; height: 126px; padding: 0; }
 .device-art { pointer-events: none; }
 .pano :is(.on, .lit) .device-indicator { fill: #7debb5; }
-.pano :is(.on, .lit) .device-art { --equipment-led: #7debb5; }
+.pano :is(.on, .lit) .device-art {
+  --equipment-led: #7debb5;
+  --equipment-image-state: 1;
+}
 .component-text { display: grid; align-content: start; gap: 6px; padding: 10px; }
 .component-text :is(h3, p) { margin: 0; }
 .component-pins { color: var(--muted); font: 600 12px var(--f-mono); }

@@ -17,14 +17,27 @@ for name, (w, h) in {'breaker': (944, 1342), 'contactor': (832, 1576), 'panel': 
 svg_namespace = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', svg_namespace)
 device_symbols = []
-for name in ('role', 'selenoid-valf', 'kapasitif-sensor'):
+for name, (led_x, led_y) in {
+    'role': (76, 79), 'selenoid-valf': (69, 45), 'kapasitif-sensor': (20, 48)
+}.items():
     path = src / 'assets' / 'device-art' / f'{name}.svg'
     svg = ET.parse(path).getroot()
-    defs = svg.find(f'{{{svg_namespace}}}defs')
-    drawing = svg.find(f"{{{svg_namespace}}}g[@id='pl-device-{path.stem}']")
-    if svg.get('viewBox') != '0 0 96 96' or defs is None or drawing is None:
+    if svg.get('viewBox') != '0 0 96 96' or svg.find(f"{{{svg_namespace}}}g[@id='pl-device-{name}']") is None:
         raise ValueError(f'Invalid device artwork: {path.name}')
-    device_symbols.extend(ET.tostring(node, encoding='unicode') for node in [*defs, drawing])
+    webp = base64.b64encode(path.with_suffix('.webp').read_bytes()).decode('ascii')
+    # Render the surface in the SVG coordinate system with a separate live indicator.
+    drawing = ET.Element(f'{{{svg_namespace}}}g', {'id': f'pl-device-{name}'})
+    ET.SubElement(drawing, f'{{{svg_namespace}}}image', {
+        'x': '4', 'y': '4', 'width': '88', 'height': '88',
+        'href': f'data:image/webp;base64,{webp}',
+        'style': 'clip-path:var(--equipment-image-clip,none)',
+    })
+    ET.SubElement(drawing, f'{{{svg_namespace}}}circle', {
+        'cx': str(led_x), 'cy': str(led_y), 'r': '3.25',
+        'fill': '#7debb5', 'stroke': '#315943', 'stroke-width': '.75',
+        'style': 'opacity:var(--equipment-image-state,0)',
+    })
+    device_symbols.append(ET.tostring(drawing, encoding='unicode'))
 js = js.replace("/*detailed-equipment*/ ''", json.dumps(''.join(device_symbols), ensure_ascii=False))
 css = '\n'.join((src / f).read_text(encoding='utf-8') for f in ['style.css', 'plcx.css', 'vfd.css', 'ges.css', 'learn.css'])
 shell = (src / 'shell.html').read_text(encoding='utf-8')

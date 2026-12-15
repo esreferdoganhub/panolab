@@ -119,7 +119,7 @@
     const isDetailed = detailed.has(id);
     if (!draw && !isDetailed) return '';
     const drawing = isDetailed
-      ? `<use href="#pl-device-${id}"${options.connectors === false ? ' style="--equipment-pin-opacity:0"' : ''}/>`
+      ? `<use href="#pl-device-${id}"${options.connectors === false ? ' style="--equipment-image-clip:inset(0 0 6.5% 0)"' : ''}/>`
       : draw(options);
     return `<svg class="device-art" data-device-art="${id}" x="${x}" y="${y}" width="${width}" height="${height}" viewBox="0 0 96 96" aria-hidden="true">${drawing}</svg>`;
   }
