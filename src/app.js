@@ -18,6 +18,7 @@
       safe('GES', () => root.GES.init(document.getElementById('view-ges')));
       safe('Learn', () => root.Learn.init(document.getElementById('view-learn')));
       document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => this.go(b.dataset.go)));
+      document.getElementById('draw-circuit').addEventListener('click', () => root.Lab.openEditor());
       document.getElementById('settings-btn').addEventListener('click', () => this.settings());
       const prevLast = root.UI.store.get('last', null);
       root.Lab.openPreset('muhurleme', { background: true });

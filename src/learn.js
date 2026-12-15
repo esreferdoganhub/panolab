@@ -116,6 +116,9 @@
       el.append(h('div', { class: 'page-head' },
         h('div', null, h('h2', null, 'Öğren: rehberli görevler'), h('p', { class: 'muted' }, 'Her görev devreyi gerçekten çalıştırmanı ister: butona bas, sigortayı indir, fazı kes… Adımlar sırayla tamamlandıkça yıldız kazanırsın. İpucu kullanmak yıldızı azaltır.')),
         h('div', { class: 'score' }, h('b', null, done + ' / ' + list.length), h('span', null, 'görev · ' + got + ' ★'))));
+      el.append(h('div', { class: 'row wrap' },
+        h('button', { class: 'btn primary', onclick: () => root.Components.browse() }, 'Devre elemanlarını öğren'),
+        h('button', { class: 'btn', onclick: () => root.Lab.openEditor() }, 'Devre çiz')));
       if (next) {
         const c = PL.PRESETS.find(p => p.id === next.preset);
         el.append(h('div', { class: 'learn-next' }, h('span', { class: 'lvl l1' }, 'Sıradaki görev'), h('h3', null, next.title), h('p', { class: 'muted' }, c.name + ' · ' + next.goal),

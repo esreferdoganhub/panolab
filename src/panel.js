@@ -98,7 +98,7 @@
       const n = nums[p.id] || [], nets = at(p), [na, nb] = nets;
       switch (p.t) {
         case 'fuse': { const d = dev(p.id, 'mcb1', { tag: '-' + tag(p.name), id: p.id, name: p.name, rating: 'C6' }); term(d, 'top', '1', na, 0); term(d, 'bot', '2', nb, 0); break; }
-        case 'coil': { const d = dev(p.name, 'contactor', { tag: '-' + tag(p.name), name: p.name, rating: pw ? 'AC-3' : 'AC-1' }); term(d, 'top', 'A1', na, 10); term(d, 'bot', 'A2', nb, 10); break; }
+        case 'relay': case 'coil': { const d = dev(p.name, 'contactor', { tag: '-' + tag(p.name), name: p.name, rating: pw ? 'AC-3' : 'AC-1' }); d.auxRelay = p.t === 'relay'; term(d, 'top', 'A1', na, 10); term(d, 'bot', 'A2', nb, 10); break; }
         case 'timer': { const d = dev(p.name, 'timer', { tag: '-' + tag(p.name), name: p.name, preset: p.preset || 3, mode: p.mode || 'on' }); d.preset = p.preset || 3; d.mode = p.mode || 'on'; term(d, 'top', 'A1', na, 10); term(d, 'bot', 'A2', nb, 10); break; }
         case 'no': case 'nc': {
           const d = devs[p.ref] || dev(p.ref, 'contactor', { tag: '-' + tag(p.ref), name: p.ref });
@@ -114,6 +114,10 @@
           term(d, 'top', n[0], na); term(d, 'bot', n[1], nb); break;
         }
         case 'lamp': case 'horn': { const d = dev(p.id, 'lamp', { tag: '-' + tag(p.name), part: p, horn: p.t === 'horn' }); term(d, 'top', 'X1', na, 0); term(d, 'bot', 'X2', nb, 0); break; }
+        case 'solenoid':
+          field.push({ key: p.name, name: p.name, tag: '-' + tag(p.name), label: p.label || 'Valf', solenoid: true,
+            blocks: [{ a: 'A1', b: 'A2', na, nb, t: p.t }] });
+          break;
         case 'sw2': case 'sw4': case 'socket': {
           field.push({ key: p.name, name: p.name, tag: '-' + tag(p.name), label: p.label || '', sw: p.t !== 'socket', socket: p.t === 'socket',
             blocks: [], terminals: n.map((num, i) => ({ num, net: nets[i] })).concat(p.t === 'socket' ? [{ num: 'PE', net: 'PE' }] : []) });
@@ -128,7 +132,7 @@
         }
       }
     }
-    c.parts.filter(p => p.t === 'coil').forEach(p => { if (devs[p.name]) devs[p.name].volt = p.volt || 230; });
+    c.parts.filter(p => p.t === 'coil' || p.t === 'relay').forEach(p => { if (devs[p.name]) devs[p.name].volt = p.volt || 230; });
     order.forEach(d => { d.top.sort((x, y) => x.rank - y.rank); d.bot.sort((x, y) => x.rank - y.rank); });
 
     /* raydaki sıra: koruma, kumanda sigortası, güç kontaktörleri, termik, röleler, zaman röleleri, lambalar */
@@ -389,7 +393,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       const spread = { 97: -18, 98: -13, 95: 11, 96: 17 };
       return label(t, up, tx, y + (py - 145) * h / 160, 'photo', tx + (spread[t.num] || 0));
     });
-    if (d.kind === 'contactor') {
+    if (d.kind === 'contactor' && !d.auxRelay) {
       const addons = auxiliaryColumns(d);
       return both.map(([t, up]) => {
         const stock = stockContactor[t.num];
@@ -589,7 +593,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     }
     const dark = ['mpcb', 'rcd'].includes(d.kind);
     if (d.kind === 'plc') s += plcBody(d);
-    else if (d.kind === 'contactor') s += contactorBody(d);
+    else if (d.kind === 'contactor' && !d.auxRelay) s += contactorBody(d);
     else if (d.kind === 'thermal') s += thermalBody(d);
     else if (d.kind === 'timer') s += timerBody(d);
     else if (d.kind === 'mcb1' || d.kind === 'mcb3') s += breakerBody(d);
@@ -601,7 +605,11 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       d.bot.forEach((t, i) => (s += screw(pos(d.bot, i), by) + `<text class="tn" x="${pos(d.bot, i)}" y="${by - 9.5}" text-anchor="middle">${e(t.num)}</text>`));
     }
     const cx = x + w / 2, cy = y + h / 2;
-    if (d.kind === 'mpcb') {
+    if (d.auxRelay) {
+      s += `<rect class="aux-relay" x="${cx - 20}" y="${cy - 30}" width="40" height="60" rx="4"/>`
+        + `<text class="pbt" x="${cx}" y="${cy + 18}" text-anchor="middle">RÖLE</text>`
+        + `<circle class="aux-relay-led" cx="${cx}" cy="${cy - 9}" r="5"/>`;
+    } else if (d.kind === 'mpcb') {
       s += `<rect class="face" x="${x + 6}" y="${cy - 36}" width="${w - 12}" height="72" rx="4"/>`;
       s += `<g class="knob" data-act="mpcb:${e(d.name)}"><circle class="kn-b" cx="${cx - 16}" cy="${cy}" r="22"/><rect class="kn-h" x="${cx - 20}" y="${cy - 19}" width="8" height="38" rx="3"/></g>`;
       s += `<text class="lvt dk" x="${cx - 16}" y="${cy + 33}" text-anchor="middle">0 · I</text>`;
@@ -721,7 +729,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     });
     // saha kutuları: buton kutusu ve (varsa) sınır anahtarları
     const kst = M.strips.find(s => s.tag === '-X1');
-    const groups = [{ title: 'Buton kutusu', devs: M.field.filter(f => !f.ls) }, { title: M.c.scene && M.c.scene.type === 'tank' ? (M.c.scene.style === 'air' ? 'Tank · basınç şalteri' : M.c.scene.style === 'heat' ? 'Fırın · termostat' : M.c.scene.style === 'transfer' ? 'Depolar · şamandıralar' : 'Depo · şamandıralar') : M.c.scene && M.c.scene.type === 'door' ? 'Kapı · sınır anahtarları' : 'Sınır anahtarları', devs: M.field.filter(f => f.ls), ls: true }].filter(g => g.devs.length);
+    const groups = [{ title: 'Buton kutusu', devs: M.field.filter(f => !f.ls && !f.solenoid) }, { title: 'Saha valfleri', devs: M.field.filter(f => f.solenoid) }, { title: M.c.scene && M.c.scene.type === 'tank' ? (M.c.scene.style === 'air' ? 'Tank · basınç şalteri' : M.c.scene.style === 'heat' ? 'Fırın · termostat' : M.c.scene.style === 'transfer' ? 'Depolar · şamandıralar' : 'Depo · şamandıralar') : M.c.scene && M.c.scene.type === 'door' ? 'Kapı · sınır anahtarları' : 'Sınır anahtarları', devs: M.field.filter(f => f.ls), ls: true }].filter(g => g.devs.length);
     let prevR = motorX1;
     for (const G of groups) {
       const nets = new Set(G.devs.flatMap(f => f.blocks.flatMap(b => [b.na, b.nb]).concat((f.terminals || []).map(t => t.net))));
@@ -772,6 +780,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
           : f.kind === 'temp' ? `<rect class="sg-d" x="${hx - 4}" y="${hy - 50}" width="8" height="30" rx="4"/><circle class="sg-b" cx="${hx}" cy="${hy - 18}" r="7"/><path class="sg-m" d="M${hx} ${hy - 18}V${hy - 42}"/>`
           : f.kind === 'prox' ? photoFace({ x: hx - 40, y: hy - 44, w: 80, h: 25 }, [754, 1247, 142, 40],
             '<g clip-path="url(#ref-prox-outline)"><use href="#ref-plc"/><rect x="800" y="1260" width="77" height="16" fill="#a6aeb0"/></g>')
+          : f.kind === 'cap' ? `<rect class="sg-d" x="${hx - 16}" y="${hy - 45}" width="32" height="22" rx="8"/><path class="sg-m" d="M${hx - 4} ${hy - 42}v15m8-15v15"/>`
           : f.kind === 'srr' ? `<path class="sg-m" d="M${hx - 12} ${hy - 46}V${hy - 14}M${hx} ${hy - 46}V${hy - 20}M${hx + 12} ${hy - 46}V${hy - 26}"/>`
           : f.kind === 'float' ? `<ellipse class="sg-d" cx="${hx}" cy="${hy - 30}" rx="17" ry="9"/><path class="ls-l" d="M${hx} ${hy - 21}V${hy - 6}"/>`
           : `<g class="ls-arm" style="transform-origin:${hx}px ${hy - 6}px"><path class="ls-l" d="M${hx} ${hy - 6}V${hy - 42}"/><circle class="ls-r" cx="${hx}" cy="${hy - 44}" r="8"/></g>`;
@@ -898,6 +907,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       this.info.textContent = this.tracePrompt;
       this.devEls = {}; this.svg.querySelectorAll('.dev').forEach(g => (this.devEls[g.dataset.key] = g));
       this.netEls = Object.create(null); this.svg.querySelectorAll('.cw, .wire-port').forEach(g => (this.netEls[g.dataset.net] = this.netEls[g.dataset.net] || []).push(g));
+      this.valveEls = Object.fromEntries([...this.svg.querySelectorAll('.fcoil[data-lamp]')].map(g => [g.dataset.lamp, g]));
       this.btnEls = {}; this.svg.querySelectorAll('[data-act^="btn:"],[data-act^="sw:"],[data-act^="ls:"],[data-act^="sel:"]').forEach(g => (this.btnEls[g.dataset.act.split(':')[1]] = g));
       this.motorEls = [...this.svg.querySelectorAll('[data-motor]')].map(g => ({ rotor: g.querySelector('.m-rot'), rpm: g.querySelector('.mrun') }));
       this.rot = this.motorEls[0]?.rotor; this.mrun = this.motorEls[0]?.rpm;
@@ -1119,7 +1129,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
         else if (d.kind === 'lamp') x = Math.round(s.lampLevel(d.part) * 10);
         st[d.key] = on + x;
       }
-      for (const f of M.field) st['b:' + f.name] = f.ls ? !!s.lim[f.name] : (f.sw || f.estop) ? !!s.sw[f.name] : f.sel ? (s.sel[f.name] || 0) : !!s.pressed[f.name];
+      for (const f of M.field) st['b:' + f.name] = f.solenoid ? !!s.valve[f.name] : f.ls ? !!s.lim[f.name] : (f.sw || f.estop) ? !!s.sw[f.name] : f.sel ? (s.sel[f.name] || 0) : !!s.pressed[f.name];
       // enerjili iletkenler
       const live = {};
       for (const [lab, n] of Object.entries(this.pt)) { const v = s.potential(n); live[lab] = v != null && v > 50; }
@@ -1160,7 +1170,9 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
           }
           if (d.kind === 'lamp') { const lv = s.lampLevel(d.part); g.style.setProperty('--lv', lv.toFixed(2)); g.classList.toggle('lit', lv > 0.3); }
         }
-        for (const f of M.field) { const g = this.btnEls[f.name]; if (!g) continue; const v = st['b:' + f.name]; if (f.sel) { g.classList.toggle('pos1', v === 1); g.classList.toggle('pos2', v === 2); } else g.classList.toggle('on', !!v); }
+        for (const f of M.field) {
+          if (f.solenoid) { this.valveEls[f.name]?.classList.toggle('lit', st['b:' + f.name]); continue; }
+          const g = this.btnEls[f.name]; if (!g) continue; const v = st['b:' + f.name]; if (f.sel) { g.classList.toggle('pos1', v === 1); g.classList.toggle('pos2', v === 2); } else g.classList.toggle('on', !!v); }
         for (const [net, els] of Object.entries(this.netEls)) els.forEach(g => g.classList.toggle('live', !!live[net]));
       }
       if (this.rot) {

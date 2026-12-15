@@ -33,6 +33,8 @@
     th:    { label: 'Termik NC (95-96)', ref: true },
     thno:  { label: 'Termik NO (97-98)', ref: true },
     coil:  { label: 'Kontaktör bobini', prefix: 'K', load: true },
+    relay: { label: 'Ara röle bobini', prefix: 'K', load: true },
+    solenoid: { label: 'Selenoid valf bobini', prefix: 'Y', load: true },
     timer: { label: 'Zaman rölesi', prefix: 'KT', load: true },
     lamp:  { label: 'Sinyal lambası', prefix: 'H', load: true },
     horn:  { label: 'Zil / korna', prefix: 'H', load: true },
@@ -152,7 +154,7 @@
       this.build();
     }
     reset(fusesOff = false) {
-      this.pressed = {}; this.sw = {}; this.coil = {}; this.tm = {};
+      this.pressed = {}; this.sw = {}; this.coil = {}; this.valve = {}; this.tm = {};
       this.trip = {}; this.blown = {}; this.off = {}; this.supplyDead = false;
       this.sel = {}; this.lim = {}; this.door = null; this.tank = null;
       this.srcOff = {}; this.gen = {}; this.burnt = {}; this.rcdTrip = false; this.leak = false;
@@ -172,6 +174,13 @@
       this.idx = new Map();
       const id = k => { if (!this.idx.has(k)) this.idx.set(k, this.idx.size); return this.idx.get(k); };
       this.pt = {};
+      const keep = (states, types) => {
+        const names = new Set(this.c.parts.filter(p => types.includes(p.t)).map(p => p.name));
+        for (const name of Object.keys(states)) if (!names.has(name)) delete states[name];
+      };
+      keep(this.coil, ['coil', 'relay']);
+      keep(this.valve, ['solenoid']);
+      keep(this.tm, ['timer']);
       for (const p of c.parts) this.pt[p.id] = terminals(p).map(([x, y]) => id(key(x, y)));
       this.wt = {};
       for (const w of c.wires) this.wt[w.id] = [id(key(w.x1, w.y1)), id(key(w.x2, w.y2))];
@@ -311,15 +320,16 @@
         res = this.voltages(uf, S);
         let changed = false;
         for (const p of this.c.parts) {
-          if (p.t !== 'coil' && p.t !== 'timer') continue;
+          if (!['coil', 'relay', 'timer', 'solenoid'].includes(p.t)) continue;
           let dv = res.loadV[p.id] || 0;
           const rv = this.ratedV(p);
           if (dv > 1.35 * rv && !this.burnt[p.id]) { this.burnt[p.id] = true; dv = 0; changed = true; this.events.push({ kind: 'burn', text: (p.name || 'Bobin') + ' yandı: ' + rv + ' V’luk bobine ' + Math.round(dv || res.loadV[p.id]) + ' V verildi!' }); }
           if (this.burnt[p.id]) dv = 0;
-          const was = p.t === 'coil' ? !!this.coil[p.name] : !!(this.tm[p.name] && this.tm[p.name].en);
+          const states = p.t === 'solenoid' ? this.valve : this.coil;
+          const was = p.t !== 'timer' ? !!states[p.name] : !!(this.tm[p.name] && this.tm[p.name].en);
           let on = dv >= 0.75 * rv || (was && dv >= 0.5 * rv);
           if (p.fkr && !this.phaseOK()) on = false;
-          if (p.t === 'coil') { if (on !== was) { this.coil[p.name] = on; changed = true; } }
+          if (p.t !== 'timer') { if (on !== was) { states[p.name] = on; changed = true; } }
           else {
             const t = this.tm[p.name] || (this.tm[p.name] = { en: false, el: 0, out: false });
             if (on !== t.en) {

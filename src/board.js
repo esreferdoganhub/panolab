@@ -23,8 +23,9 @@
   const PRESS = SENSOR_BOX + '<text class="symt" x="-21" y="23.3" text-anchor="middle">P</text>';       // basınç şalteri: kare içinde P
   const TEMP = SENSOR_BOX + '<text class="symt" x="-21" y="23.3" text-anchor="middle">θ</text>';        // sıcaklık şalteri: kare içinde θ
   const PROX = '<path class="s" d="M-28 20L-22 14L-16 20L-22 26Z"/><path class="s" d="M-25 20h6"/>';   // yaklaşma (endüktif) sensörü: eşkenar dörtgen
+  const CAP = SENSOR_BOX + '<path class="s" d="M-23 16v8m4-8v8"/>';
   const SRR = SENSOR_BOX + '<path class="s" d="M-24 16v8M-21 16v8M-18 16v8"/>';                   // sıvı seviye rölesi: elektrotlar
-  const SENSOR = { float: FLOAT, pressure: PRESS, temp: TEMP, prox: PROX, srr: SRR };
+  const SENSOR = { float: FLOAT, pressure: PRESS, temp: TEMP, prox: PROX, cap: CAP, srr: SRR };
   /* acil stop: mantar başlı, kilitli (mandallı) operatör */
   const MUSH = '<path class="s head" d="M-15 14V26M-15 14C-23 14 -23 26 -15 26"/><path class="s" d="M-11.5 16.6L-8.5 20L-5.5 16.6"/>';
   const SELH = (t) => `<path class="s head" d="M-12 14H-15V26H-18"/><text class="symt" x="-21" y="19" text-anchor="end">${t}</text>`;
@@ -45,6 +46,8 @@
     th: () => NC() + act(2.5) + THERM,
     thno: () => NO() + act(-4) + THERM,
     coil: () => leads() + '<rect class="s body" x="-9" y="12" width="18" height="16"/>',
+    relay: () => leads() + '<rect class="s body" x="-9" y="12" width="18" height="16"/>',
+    solenoid: () => leads() + '<path class="s body" d="M-9 12H9V28H-9ZM-9 28L9 12"/>',
     timer: p => leads() + '<rect class="s body" x="-9" y="12" width="18" height="16"/>' +
       (p.mode === 'off' ? '<rect class="s solid" x="-17" y="12" width="8" height="16"/>' : '<path class="s" d="M-17 12h8v16h-8zM-17 12l8 16M-9 12l-8 16"/>') +
       '<rect class="progbg" x="12" y="12" width="3.5" height="16"/><rect class="prog" x="12" y="28" width="3.5" height="0"/>',
@@ -209,7 +212,7 @@
         const T = PL.TYPES[q.t];
         if (T.load) {
           const v = s.res ? s.res.loadV[q.id] || 0 : 0;
-          if (q.t === 'coil' ? s.coil[q.name] : q.t === 'timer' ? s.tm[q.name] && s.tm[q.name].en : v > 20) cls += ' on';
+          if (q.t === 'solenoid' ? s.valve[q.name] : ['coil', 'relay'].includes(q.t) ? s.coil[q.name] : q.t === 'timer' ? s.tm[q.name] && s.tm[q.name].en : v > 20) cls += ' on';
           if (q.t === 'lamp') {
             const lv = s.lampLevel(q).toFixed(2);
             if (el._lv !== lv) { el.style.setProperty('--lv', lv); el._lv = lv; }
@@ -278,6 +281,8 @@
           o += `<circle class="wstart" cx="${x * G}" cy="${y * G}" r="5"/>`;
           if (this.wireHover) for (const s of this.route(this.wireStart, this.wireHover)) o += `<line class="wprev" x1="${s[0] * G}" y1="${s[1] * G}" x2="${s[2] * G}" y2="${s[3] * G}"/>`;
         }
+        if (this.tool === 'wire') for (const part of this.c.parts) for (const [x, y] of PL.terminals(part))
+          o += `<circle class="wire-terminal" cx="${x * G}" cy="${y * G}" r="3"/>`;
         if (this.hoverPt && (this.tool === 'wire')) o += `<circle class="hov" cx="${this.hoverPt[0] * G}" cy="${this.hoverPt[1] * G}" r="4"/>`;
       }
       this.gO.innerHTML = o;
@@ -477,20 +482,35 @@
     }
 
     /* ---------- düzenleme ---------- */
-    setTool(t) { this.tool = t; this.wireStart = null; this.ghost = null; this.drawOver(); this.svg.dataset.tool = t.split(':')[0]; }
+    setTool(t) { this.tool = t; this.wireStart = null; this.ghost = null; this.hoverPt = null; this.drawOver(); this.svg.dataset.tool = t.split(':')[0]; }
     cancelTool() { if (this.wireStart) { this.wireStart = null; this.drawOver(); return; } this.setTool('select'); this.o.onTool && this.o.onTool('select'); }
     snap(g) { return [Math.round(g[0]), Math.round(g[1])]; }
     hover(gx, gy) {
       const t = this.tool;
       if (t.startsWith('place:')) {
-        const ty = t.slice(6); const [x, y] = this.snap([gx, gy]);
-        this.ghost = { t: ty, x, y: PL.TYPES[ty].one ? y : y - (this.rot ? 0 : 1), r: this.rot, mode: 'on' };
+        const [, ty, kind] = t.split(':'); const [x, y] = this.snap([gx, gy]);
+        this.ghost = { t: ty, x, y: PL.TYPES[ty].one ? y : y - (this.rot ? 0 : 1), r: this.rot, mode: 'on', kind };
         if (!PL.TYPES[ty].one && this.rot) this.ghost.x = x - 1;
         this.drawOver();
       } else if (t === 'wire') {
-        this.hoverPt = this.snap([gx, gy]);
+        this.hoverPt = this.snapWire(gx, gy);
         this.wireHover = this.hoverPt; this.drawOver();
       }
+    }
+    snapWire(gx, gy) {
+      let nearest = null, distance = 0.65;
+      for (const part of this.c.parts) for (const pt of PL.terminals(part)) {
+        const d = Math.hypot(pt[0] - gx, pt[1] - gy);
+        if (d < distance) { nearest = pt; distance = d; }
+      }
+      if (nearest) return nearest;
+      const wire = this.wireAt(gx, gy, 0.55);
+      if (wire) {
+        const clamp = (value, a, b) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), Math.round(value)));
+        if (wire.x1 === wire.x2) return [wire.x1, clamp(gy, wire.y1, wire.y2)];
+        if (wire.y1 === wire.y2) return [clamp(gx, wire.x1, wire.x2), wire.y1];
+      }
+      return this.snap([gx, gy]);
     }
     route(a, b) {
       if (a[0] === b[0] || a[1] === b[1]) return [[a[0], a[1], b[0], b[1]]];
@@ -501,17 +521,22 @@
     editDown(e, gx, gy, drag, p) {
       const c = this.c; const t = this.tool;
       if (t.startsWith('place:')) {
-        if (!this.ghost) this.hover(gx, gy);
+        this.hover(gx, gy);
         const g = this.ghost; const ty = g.t;
         const np = { id: PL.nextId(c, 'p'), t: ty, x: g.x, y: g.y, r: PL.TYPES[ty].one ? 0 : g.r };
         Object.assign(np, this.defaults(ty));
+        if (g.kind) {
+          np.kind = g.kind;
+          np.label = { prox: 'Endüktif', cap: 'Kapasitif', float: 'Flatör' }[g.kind] || np.label;
+        }
+        if (ty === 'fuse') this.sim.off[np.id] = true;
         c.parts.push(np);
         this.commit(np);
         this.select({ kind: 'part', id: np.id });
         return;
       }
       if (t === 'wire') {
-        const pt = this.snap([gx, gy]);
+        const pt = this.snapWire(gx, gy);
         if (!this.wireStart) { this.wireStart = pt; this.drawOver(); return; }
         if (pt[0] === this.wireStart[0] && pt[1] === this.wireStart[1]) { this.wireStart = null; this.drawOver(); return; }
         for (const s of this.route(this.wireStart, pt)) c.wires.push({ id: PL.nextId(c, 'w'), x1: s[0], y1: s[1], x2: s[2], y2: s[3] });
@@ -557,10 +582,11 @@
       if (t === 'ls' || t === 'lsnc') return { name: next('B'), label: 'Sınır' };
       if (t === 'estop') return { name: next('S'), label: 'Acil stop' };
       if (t === 'sel1' || t === 'sel2') { const o = c.parts.find(q => q.t === 'sel1' || q.t === 'sel2'); return { name: o ? o.name : next('S'), label: o ? o.label : 'El/0/Oto' }; }
-      if (t === 'coil') return { name: next('K') };
+      if (t === 'coil' || t === 'relay') return { name: next('K') };
+      if (t === 'solenoid') return { name: next('Y') };
       if (T.ref) {
         const want = t === 'th' || t === 'thno' ? null : (t === 'tno' || t === 'tnc') ? 'timer' : 'coil';
-        const src = want && c.parts.find(p => p.t === want);
+        const src = want && c.parts.find(p => p.t === want || (want === 'coil' && p.t === 'relay'));
         return { ref: src ? src.name : (want === 'timer' ? 'KT1' : want ? 'K1' : 'F2') };
       }
       return {};

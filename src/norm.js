@@ -27,7 +27,7 @@
     const pw = c.power || {};
     const mp = isMpcb(c);
     const powerNames = new Set([pw.main, pw.rev, pw.star, pw.delta].filter(Boolean));
-    const coils = [...new Set(c.parts.filter(p => p.t === 'coil').map(p => p.name))];
+    const coils = [...new Set(c.parts.filter(p => p.t === 'coil' || p.t === 'relay').map(p => p.name))];
     const timers = [...new Set(c.parts.filter(p => p.t === 'timer').map(p => p.name))];
     const lamps = [...new Set(c.parts.filter(p => p.t === 'lamp').map(p => p.name))];
     const usedK = new Set();
@@ -92,7 +92,7 @@
         case 'btnNO': case 'sw': case 'sel1': case 'sel2': { const s = k('S:' + p.name); n = [s + '3', s + '4']; break; }
         case 'btnNC': case 'lsnc': case 'estop': { const s = k('S:' + p.name); n = [s + '1', s + '2']; break; }
         case 'ls': { const s = k('S:' + p.name); n = [s + '3', s + '4']; break; }
-        case 'coil': case 'timer': n = ['A1', 'A2']; break;
+        case 'coil': case 'relay': case 'solenoid': case 'timer': n = ['A1', 'A2']; break;
         case 'lamp': case 'horn': n = ['X1', 'X2']; break;
         case 'sw2': n = ['L', '1', '2']; break;
         case 'sw4': n = ['1', '2', '3', '4']; break;
@@ -162,7 +162,7 @@
   /* Saha elemanları (buton, anahtar) klemens üzerinden bağlanır. Klemens, elemana bağlı telin
      üzerine konur; tel iki saha elemanı arasındaysa (saha içi köprü) klemens konmaz. */
   function terminals(c) {
-    const field = new Set(['btnNO', 'btnNC', 'sw', 'ls', 'lsnc', 'estop', 'sel1', 'sel2', 'sw2', 'sw4', 'socket']);
+    const field = new Set(['btnNO', 'btnNC', 'sw', 'ls', 'lsnc', 'estop', 'sel1', 'sel2', 'sw2', 'sw4', 'socket', 'solenoid']);
     const fieldPoints = new Set(), panelPoints = new Set();
     c.parts.forEach(p => {
       const points = field.has(p.t) ? fieldPoints : panelPoints;
@@ -219,7 +219,7 @@
   function controlFrame(c) {
     const nums = numbering(c); const pg = pages(c);
     const [cx0, cy0, cx1, cy1] = contentBox(c);
-    const coils = c.parts.filter(q => q.t === 'coil' || q.t === 'timer');
+    const coils = c.parts.filter(q => ['coil', 'relay', 'timer'].includes(q.t));
     let box = [cx0 - 3.4, cy0 - 0.6, cx1 + 1.6, cy1 + 0.4];
     let dx = 0;
     if (pg.single && PL.powerGeom) {

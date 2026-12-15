@@ -1,0 +1,258 @@
+{
+  "kontaktor": {
+    "source": "https://commons.wikimedia.org/wiki/File:Iso_kontaktori.JPG",
+    "author": "ZngZng",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "kontaktor.jpg",
+    "changed": true
+  },
+  "termik-role": {
+    "source": "https://commons.wikimedia.org/wiki/File:Overload_relay.jpg",
+    "author": "Su Wei Cheng",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "termik-role.jpg",
+    "changed": true
+  },
+  "otomat-sigorta": {
+    "source": "https://commons.wikimedia.org/wiki/File:Miniature_circuit_breaker.png",
+    "author": "Entekelec",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "otomat-sigorta.jpg",
+    "changed": true
+  },
+  "kartus-sigorta": {
+    "source": "https://commons.wikimedia.org/wiki/File:Sicherungen.jpg",
+    "author": "User:Igge",
+    "license": "CC BY 2.5",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.5/",
+    "file": "kartus-sigorta.jpg",
+    "changed": true
+  },
+  "kacak-akim-rolesi": {
+    "source": "https://commons.wikimedia.org/wiki/File:Residual_Current_Device_F202.jpg",
+    "author": "ABB ltd",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "kacak-akim-rolesi.jpg",
+    "changed": true
+  },
+  "zaman-rolesi": {
+    "source": "https://commons.wikimedia.org/wiki/File:ELKO_SMR-T.JPG",
+    "author": "Dmitry G",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "zaman-rolesi.jpg",
+    "changed": true
+  },
+  "role": {
+    "source": "https://commons.wikimedia.org/wiki/File:Omron_G2R%2C_Songle_SMIH_series_relays_01.jpg",
+    "author": "Retired electrician",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "role.jpg",
+    "changed": true
+  },
+  "kumanda-butonlari": {
+    "source": "https://commons.wikimedia.org/wiki/File:Push_Button_Switch.jpg",
+    "author": "Sourish Paul Shyamnagar India",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "kumanda-butonlari.jpg",
+    "changed": true
+  },
+  "limit-switch": {
+    "source": "https://commons.wikimedia.org/wiki/File:Limit_Switches.JPG",
+    "author": "Mixabest",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "limit-switch.jpg",
+    "changed": true
+  },
+  "asenkron-motor": {
+    "source": "https://commons.wikimedia.org/wiki/File:Three_Phase_Induction_Motor.jpg",
+    "author": "KishanMalaviyaatCHETAK ELECTRICALS",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "asenkron-motor.jpg",
+    "changed": true
+  },
+  "selenoid-valf": {
+    "source": "https://commons.wikimedia.org/wiki/File:Solonoid_valves.jpg",
+    "author": "Hammelmann Oelde",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "selenoid-valf.jpg",
+    "changed": true
+  },
+  "acil-stop-butonu": {
+    "source": "https://commons.wikimedia.org/wiki/File:Emergency_stop_button_on_a_control_panel_in_a_factory.jpg",
+    "author": "Shixart1985",
+    "license": "CC BY 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by/2.0/",
+    "file": "acil-stop-butonu.jpg",
+    "changed": true
+  },
+  "klemens": {
+    "source": "https://commons.wikimedia.org/wiki/File:Power_terminals_for_DIN_rail.JPG",
+    "author": "Dmitry G",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "klemens.jpg",
+    "changed": true
+  },
+  "plc": {
+    "source": "https://commons.wikimedia.org/wiki/File:Simatic_S7-1200.JPG",
+    "author": "UlrichAAB",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "plc.jpg",
+    "changed": true
+  },
+  "gunes-paneli": {
+    "source": "https://commons.wikimedia.org/wiki/File:Solar_panel.jpg",
+    "author": "U.S. Fish and Wildlife Service",
+    "license": "Kamu malı",
+    "licenseURL": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "file": "gunes-paneli.jpg",
+    "changed": true
+  },
+  "sebeke-baglantili-inverter": {
+    "source": "https://commons.wikimedia.org/wiki/File:PV_Inverter.jpg",
+    "author": "Simon Walker",
+    "license": "CC BY-SA 2.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "file": "sebeke-baglantili-inverter.jpg",
+    "changed": true
+  },
+  "secici-anahtar": {
+    "source": "https://commons.wikimedia.org/wiki/File:Selector_switch.jpg",
+    "author": "Balurbala",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "secici-anahtar.jpg",
+    "changed": true
+  },
+  "motor-koruma-salteri": {
+    "source": "https://commons.wikimedia.org/wiki/File:Siemens_MPCB.jpg",
+    "author": "Sarah Adrita",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "motor-koruma-salteri.jpg",
+    "changed": true
+  },
+  "termik-manyetik-salter": {
+    "source": "https://commons.wikimedia.org/wiki/File:630_Amps_Molded_Case_Circuit_Breaker.jpg",
+    "author": "Balurbala",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "termik-manyetik-salter.jpg",
+    "changed": true
+  },
+  "faz-koruma-rolesi": {
+    "source": "https://commons.wikimedia.org/wiki/File:Phase_control_relay_in_action.JPG",
+    "author": "Dmitry G",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "faz-koruma-rolesi.jpg",
+    "changed": true
+  },
+  "pako-salter": {
+    "source": "https://commons.wikimedia.org/wiki/File:Comutador_Rotativo.jpg",
+    "author": "Wenderson",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "pako-salter.jpg",
+    "changed": true
+  },
+  "enduktif-sensor": {
+    "source": "https://commons.wikimedia.org/wiki/File:Inductive_proximity_sensor.jpg",
+    "author": "СЕНСОР",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "enduktif-sensor.jpg",
+    "changed": true
+  },
+  "kapasitif-sensor": {
+    "source": "https://commons.wikimedia.org/wiki/File:Pepperl%2BFuchs_capacitive_sensor_CJ8-18GM-E2-V1.jpg",
+    "author": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "kapasitif-sensor.jpg",
+    "changed": true
+  },
+  "flator": {
+    "source": "https://commons.wikimedia.org/wiki/File:Mobrey_vertical_float_switch.jpg",
+    "author": "Palagiri",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "flator.jpg",
+    "changed": true
+  },
+  "sivi-seviye-rolesi": {
+    "source": "https://commons.wikimedia.org/wiki/File:An_electrical_setup_featuring_circuit_breakers_and_a_water_level_controller.jpg",
+    "author": "ShriniwasGajare",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "sivi-seviye-rolesi.jpg",
+    "changed": true
+  },
+  "hmi": {
+    "source": "https://commons.wikimedia.org/wiki/File:Siemens_Operator_Panel_OP77B%2C_voorkant.JPG",
+    "author": "Alf van Beem",
+    "license": "CC0",
+    "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "hmi.jpg",
+    "changed": true
+  },
+  "frekans-surucusu": {
+    "source": "https://commons.wikimedia.org/wiki/File:Variable_frequency_drive.jpg",
+    "author": "Rahat",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "frekans-surucusu.jpg",
+    "changed": true
+  },
+  "dc-ayirici": {
+    "source": "https://commons.wikimedia.org/wiki/File:Dornbirn-Suntechnics-DC-switch-01ASD.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "dc-ayirici.jpg",
+    "changed": true
+  },
+  "parafudr": {
+    "source": "https://commons.wikimedia.org/wiki/File:%C3%9Cberspannungsschutz-PV-Anlage.jpg",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "parafudr.jpg",
+    "changed": true
+  },
+  "ac-dc-donusturucu": {
+    "source": "https://commons.wikimedia.org/wiki/File:24V_DC_power_supply_din_mount_2.5A.jpg",
+    "author": "Mithilrkadam",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "ac-dc-donusturucu.jpg",
+    "changed": true
+  },
+  "cift-yonlu-sayac": {
+    "source": "https://commons.wikimedia.org/wiki/File:2024-SmartMeter.jpg",
+    "author": "Achimsh",
+    "license": "CC BY-SA 4.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "file": "cift-yonlu-sayac.jpg",
+    "changed": true
+  },
+  "sinyal-lambasi": {
+    "source": "https://commons.wikimedia.org/wiki/File:EATON_M22-LED230-W.JPG",
+    "author": "Dmitry G",
+    "license": "CC BY-SA 3.0",
+    "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "sinyal-lambasi.jpg",
+    "changed": true
+  }
+}

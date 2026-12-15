@@ -7,11 +7,81 @@ const data = new Map();
 global.localStorage = { getItem: k => data.get(k), setItem: (k, v) => data.set(k, v) };
 require('../src/ui.js');
 global.PL = require('../src/engine.js');
-for (const name of ['presets', 'norm', 'board', 'power', 'panel', 'panelinfo', 'plcview', 'plcpano', 'plc-projects', 'plc', 'learn', 'lab']) {
+for (const name of ['presets', 'norm', 'board', 'power', 'panel', 'panelinfo', 'plcview', 'plcpano', 'plc-projects', 'plc', 'learn', 'components', 'lab']) {
   require('../src/' + name + '.js');
 }
 
 const settings = (protect = 'fuse', layout = 'split') => UI.store.set('settings', { protect, layout });
+
+test('Öğren kataloğunda eleman kimlikleri, çizim araçları ve örnek yolları geçerli', () => {
+  assert.equal(Components.entries.length, 35);
+  assert.equal(new Set(Components.entries.map(entry => entry.id)).size, 35);
+  for (const entry of Components.entries) {
+    for (const tool of entry.tools) {
+      const type = tool.split(':')[0];
+      assert.ok(PL.TYPES[type] && PL.SYM[type], tool);
+    }
+    assert.ok(['plc', 'vfd', 'ges'].includes(entry.example) ||
+      PL.PRESETS.some(preset => preset.id === entry.example) ||
+      PLC.SCENES.some(scene => scene.id === entry.example), entry.example);
+  }
+});
+
+test('Çizilen röle bobini NO kontağıyla selenoid valfi çalıştırır ve Stop bırakır', () => {
+  settings();
+  const part = (id, t, x, y, options = {}) => ({ id, t, x, y, r: 0, ...options });
+  const c = PL.normalize({
+    name: 'Röleli valf', seq: 30,
+    parts: [
+      part('p1', 'L', 0, 0, { name: 'L1' }), part('p2', 'N', 0, 12, { name: 'N' }),
+      part('p3', 'fuse', 2, 1, { name: 'F1' }), part('p4', 'btnNO', 2, 5, { name: 'S1' }),
+      part('p8', 'btnNC', 2, 3, { name: 'S0' }),
+      part('p5', 'relay', 2, 8, { name: 'K1' }), part('p6', 'no', 8, 5, { ref: 'K1' }),
+      part('p7', 'solenoid', 8, 8, { name: 'Y1' })
+    ],
+    wires: [[0,0,2,0], [2,0,2,1], [2,5,8,5], [2,7,2,8], [8,7,8,8],
+      [2,10,2,12], [8,10,8,12], [0,12,8,12]].map(([x1,y1,x2,y2], i) => ({ id: 'w' + (i + 20), x1,y1,x2,y2 }))
+  });
+  assert.deepEqual(Components.inspect(c), []);
+  const sim = new PL.Sim(c, true);
+  assert.equal(sim.fuseOn('p3'), false);
+  sim.press('S1', true);
+  assert.ok(!sim.coil.K1 && !sim.valve.Y1);
+  sim.setFuse('p3', true);
+  assert.ok(sim.coil.K1 && sim.valve.Y1);
+  sim.press('S0', true);
+  assert.ok(!sim.coil.K1 && !sim.valve.Y1);
+  sim.press('S1', false);
+  sim.press('S0', false);
+  assert.ok(!sim.coil.K1 && !sim.valve.Y1);
+  sim.press('S1', true);
+  c.parts = c.parts.filter(p => p.id !== 'p5');
+  sim.build();
+  assert.ok(!sim.coil.K1 && !sim.valve.Y1);
+  assert.match(Components.inspect(c).join(' '), /karşılığı bulunamadı/);
+  c.parts.push(part('p5', 'relay', 2, 8, { name: 'K1' }));
+  const panel = PL.panoInternal.renderModel(PL.panelModel(c));
+  assert.doesNotMatch(panel.svg, /NaN|undefined|Infinity/);
+  for (const label of ['-K1:A1', '-K1:A2', '-Y1:A1', '-Y1:A2'])
+    assert.ok(Object.values(panel.ends).some(ends => ends.includes(label)), label);
+  assert.match(panel.svg, /aux-relay-led/);
+  assert.match(panel.svg, /data-lamp="Y1"/);
+});
+
+test('Çizim teli eleman ucuna ve mevcut tel üzerindeki T bağlantısına oturur', () => {
+  const c = {
+    parts: [{ t: 'btnNO', x: 5, y: 5, r: 0 }],
+    wires: [{ id: 'w1', x1: 0, y1: 2, x2: 10, y2: 2 }], seq: 2
+  };
+  const board = Object.assign(Object.create(PL.Board.prototype), { c });
+  assert.deepEqual(board.snapWire(5.44, 5.36), [5, 5]);
+  const tap = board.snapWire(5.2, 2.35);
+  assert.deepEqual(tap, [5, 2]);
+  c.wires.push({ id: 'w2', x1: tap[0], y1: tap[1], x2: 5, y2: 5 });
+  PL.normalize(c);
+  const segmentsAtJoint = c.wires.filter(w => w.x1 === 5 && w.y1 === 2 || w.x2 === 5 && w.y2 === 2);
+  assert.equal(segmentsAtJoint.length, 3);
+});
 
 for (const preset of PL.PRESETS) {
   test('Hazır devre ve pano: ' + preset.id, () => {

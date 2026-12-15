@@ -5,7 +5,7 @@
 
   const PALETTE = [
     ['L', 'Faz'], ['N', 'Nötr'], ['fuse', 'Sigorta'], ['btnNO', 'Start (NO)'], ['btnNC', 'Stop (NC)'], ['sw', 'Anahtar'], ['sw2', 'Komütatör'], ['sw4', 'Vavien'], ['socket', 'Priz'], ['horn', 'Zil'], ['estop', 'Acil stop'], ['sel1', 'Seçici I'], ['sel2', 'Seçici II'], ['ls', 'Algılayıcı NO'], ['lsnc', 'Algılayıcı NC'],
-    ['no', 'NO kontak'], ['nc', 'NC kontak'], ['coil', 'Bobin'], ['timer', 'Zaman rölesi'], ['tno', 'Zaman NO'], ['tnc', 'Zaman NC'],
+    ['no', 'NO kontak'], ['nc', 'NC kontak'], ['coil', 'Kontaktör'], ['relay', 'Ara röle'], ['solenoid', 'Selenoid valf'], ['timer', 'Zaman rölesi'], ['tno', 'Zaman NO'], ['tnc', 'Zaman NC'],
     ['th', 'Termik NC'], ['thno', 'Termik NO'], ['lamp', 'Lamba']
   ];
   const COLORS = { green: 'Yeşil', red: 'Kırmızı', yellow: 'Sarı', blue: 'Mavi', white: 'Beyaz' };
@@ -137,7 +137,7 @@
       }
       const mine = store.get('circuits', []);
       lib.append(h('div', { class: 'lib-head' }, h('h3', null, 'Devrelerim')));
-      if (!mine.length) lib.append(h('p', { class: 'muted small pad' }, 'Kendi çizdiğiniz devreler burada görünür. Düzenle modunda “Devrelerime kaydet” ile ekleyin.'));
+      if (!mine.length) lib.append(h('p', { class: 'muted small pad' }, 'Kendi çizdiğiniz devreler burada görünür. Devre çiz modunda “Devrelerime kaydet” ile ekleyin.'));
       for (const m of mine) lib.append(h('button', { class: 'lib-item' + (this.c && this.c.id === m.id ? ' active' : ''), onclick: () => this.open(JSON.parse(JSON.stringify(m.data)), { kind: 'lab' }) }, h('span', null, m.data.name || 'Adsız devre')));
       lib.append(h('div', { class: 'pad' }, h('button', { class: 'btn small', onclick: () => this.newCircuit() }, '+ Boş devre çiz')));
     },
@@ -145,13 +145,20 @@
       this.open(PL.getPreset(id), { ...opts, kind: 'lab' });
       this.host.classList.remove('lib-open');
     },
-    newCircuit() {
+    openEditor() {
+      if (this.kind === 'lab' && (this.mode === 'edit' || this.c.mine)) {
+        if (this.mode !== 'edit') this.setMode('edit');
+        root.App.go('lab');
+      } else this.newCircuit();
+    },
+    newCircuit(tool) {
       const c = { id: 'my-' + uid(), name: 'Yeni devre', desc: '', parts: [], wires: [], faults: [], seq: 0, power: null, steps: [], mine: true };
       c.parts.push({ id: 'p1', t: 'L', x: 2, y: 2, r: 0, name: 'L1' }, { id: 'p2', t: 'N', x: 2, y: 16, r: 0, name: 'N' });
       c.wires.push({ id: 'w3', x1: 2, y1: 2, x2: 14, y2: 2 }, { id: 'w4', x1: 2, y1: 16, x2: 14, y2: 16 });
       c.seq = 4;
       this.open(c, { kind: 'lab', mode: 'edit' });
-      toast('Boş devre açıldı. Paletten eleman seçip tahtaya yerleştirin.');
+      if (tool) this.selectPlacement(tool);
+      toast('Elemanları yerleştirin, uçlarını telle bağlayın, ardından Çalıştır moduna geçin.');
     },
 
     /* ---------- devre açma ---------- */
@@ -181,7 +188,7 @@
       this.drawerTab = null;
       this.buildModes(opts.mode);
       this.renderLib();
-      const tab = this.kind === 'task' ? 'task' : this.kind === 'teacher' ? 'tteach' : (c.steps && c.steps.length ? 'story' : c.power ? 'power' : 'story');
+      const tab = opts.mode === 'edit' ? 'props' : this.kind === 'task' ? 'task' : this.kind === 'teacher' ? 'tteach' : (c.steps && c.steps.length ? 'story' : c.power ? 'power' : 'story');
       this.showTab(tab);
       if (!opts.background) root.App?.go('lab', true);
     },
@@ -256,7 +263,7 @@
     buildModes(initial) {
       const modes = this.kind === 'task' ? [['run', 'Çalıştır'], ['meter', 'Ölçü aleti'], ['mark', 'Arızayı işaretle']]
         : this.kind === 'teacher' ? [['run', 'Çalıştır'], ['meter', 'Ölçü aleti'], ['fault', 'Arıza ekle']]
-          : [['run', 'Çalıştır'], ['meter', 'Ölçü aleti'], ['edit', 'Düzenle']];
+          : [['run', 'Çalıştır'], ['meter', 'Ölçü aleti'], ['edit', 'Devre çiz']];
       this.modeSeg.innerHTML = '';
       for (const [m, l] of modes) this.modeSeg.append(h('button', { role: 'tab', 'data-m': m, onclick: () => this.setMode(m) }, l));
       this.setMode(initial || (this.kind === 'teacher' ? 'fault' : 'run'));
@@ -278,11 +285,24 @@
     },
 
     /* ---------- palet ---------- */
+    selectPlacement(tool) {
+      const id = 'place:' + tool;
+      this.board.setTool(id);
+      this.markTool(id);
+    },
+    checkCircuit() {
+      const notes = root.Components.inspect(this.c);
+      modal('Çizim denetimi', notes.length
+        ? h('ul', null, notes.map(note => h('li', null, note)))
+        : h('p', null, 'Açık uç veya eksik bobin eşleşmesi bulunmadı. Akım yolunu Çalıştır modunda deneyin.'));
+    },
     renderPalette() {
       const p = this.palette; p.innerHTML = '';
       const tool = (id, label, icon) => h('button', { class: 'ptool', 'data-tool': id, title: label, onclick: () => { this.board.setTool(id); this.markTool(id); } },
         h('span', { class: 'pic', html: icon }), h('span', { class: 'plabel' }, label));
       p.append(
+        h('button', { class: 'btn small', onclick: () => root.Components.browse({ insert: tool => this.selectPlacement(tool) }) }, 'Eleman kataloğu'),
+        h('button', { class: 'btn small', onclick: () => this.checkCircuit() }, 'Bağlantıları denetle'),
         tool('select', 'Seç / taşı', '<svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z" class="s"/></svg>'),
         tool('wire', 'Tel çek', '<svg viewBox="0 0 24 24"><path d="M3 18h7V6h11" class="s"/><circle cx="3" cy="18" r="2" class="s"/><circle cx="21" cy="6" r="2" class="s"/></svg>'),
         tool('erase', 'Sil', '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" class="s"/></svg>'),
@@ -372,7 +392,8 @@
           state['breaker:' + p.id] = s.fuseOn(p.id);
           state['fault:' + p.id] = s.blown[p.id];
         }
-        if (p.t === 'coil') state['relay:' + p.id] = s.coil[p.name];
+        if (p.t === 'coil' || p.t === 'relay') state['relay:' + p.id] = s.coil[p.name];
+        if (p.t === 'solenoid') state['relay:' + p.id] = s.valve[p.name];
         if (p.t === 'timer') state['relay:' + p.id] = s.tm[p.name]?.out;
         if (p.t === 'horn') state['horn:' + p.id] = s.lampLevel(p) > 0.3;
       }
@@ -690,27 +711,27 @@
         const T = PL.TYPES[p.t];
         wrap.append(h('div', { class: 'prop-head', html: iconSvg(p.t) }, h('b', null, T.label)));
         if (T.ref) {
-          const names = [...new Set(c.parts.filter(q => (p.t === 'th' || p.t === 'thno') ? (q.t === 'th' || q.t === 'thno') : (p.t === 'tno' || p.t === 'tnc') ? q.t === 'timer' : q.t === 'coil').map(q => q.t === 'th' || q.t === 'thno' ? q.ref : q.name))];
+          const names = [...new Set(c.parts.filter(q => (p.t === 'th' || p.t === 'thno') ? (q.t === 'th' || q.t === 'thno') : (p.t === 'tno' || p.t === 'tnc') ? q.t === 'timer' : q.t === 'coil' || q.t === 'relay').map(q => q.t === 'th' || q.t === 'thno' ? q.ref : q.name))];
           const dl = h('datalist', { id: 'refs-dl' }, names.map(n => h('option', { value: n })));
           wrap.append(field('Bağlı olduğu cihaz', h('input', { id: 'prop-ref', list: 'refs-dl', value: p.ref || '', onchange: e => { p.ref = e.target.value.trim(); commit(); } })), dl,
-            h('p', { class: 'small muted' }, (p.t === 'tno' || p.t === 'tnc') ? 'Zaman rölesinin adını yazın (ör. KT1).' : (p.t === 'th' || p.t === 'thno') ? 'Termik rölenin adı (ör. F2). Güç devresinde aynı ad kullanılmalı.' : 'Kontağın ait olduğu kontaktör bobininin adı (ör. K1).'));
+            h('p', { class: 'small muted' }, (p.t === 'tno' || p.t === 'tnc') ? 'Zaman rölesinin adını yazın (ör. KT1).' : (p.t === 'th' || p.t === 'thno') ? 'Termik rölenin adı (ör. F2). Güç devresinde aynı ad kullanılmalı.' : 'Kontağın ait olduğu kontaktör veya röle bobininin adı (ör. K1).'));
         } else if (!T.one || p.t === 'L') {
           wrap.append(field('Ad', h('input', { id: 'prop-name', value: p.name || '', onchange: e => {
             const old = p.name; p.name = e.target.value.trim();
-            if (old && (p.t === 'coil' || p.t === 'timer')) c.parts.forEach(q => { if (q.ref === old) q.ref = p.name; });
+            if (old && (['coil', 'relay', 'timer'].includes(p.t))) c.parts.forEach(q => { if (q.ref === old) q.ref = p.name; });
             if (c.power && old) for (const k of ['main', 'rev', 'star', 'delta']) if (c.power[k] === old) c.power[k] = p.name;
             commit();
           } })));
         }
-        if (/btn|sw|coil|lamp|timer/.test(p.t)) wrap.append(field('Açıklama', h('input', { id: 'prop-label', value: p.label || '', placeholder: 'ör. Start, Motor, Arıza', onchange: e => { p.label = e.target.value; commit(); } })));
+        if (/btn|sw|coil|relay|solenoid|lamp|timer/.test(p.t)) wrap.append(field('Açıklama', h('input', { id: 'prop-label', value: p.label || '', placeholder: 'ör. Start, Motor, Arıza', onchange: e => { p.label = e.target.value; commit(); } })));
         if (p.t === 'timer') {
           wrap.append(field('Süre (saniye)', h('input', { id: 'prop-preset', type: 'number', min: 0.2, max: 120, step: 0.1, value: p.preset || 3, onchange: e => { p.preset = Math.max(0.2, +e.target.value || 3); commit(); } })),
             field('Tip', h('select', { id: 'prop-mode', onchange: e => { p.mode = e.target.value; commit(); } },
               h('option', { value: 'on', selected: p.mode !== 'off' }, 'Çekmede gecikmeli (TON)'), h('option', { value: 'off', selected: p.mode === 'off' }, 'Bırakmada gecikmeli (TOF)'))));
         }
         if (p.t === 'ls' || p.t === 'lsnc') wrap.append(field('Algılayıcı', h('select', { id: 'prop-kind', onchange: e => { p.kind = e.target.value === 'pos' ? undefined : e.target.value; commit(); } },
-          h('option', { value: 'pos', selected: !p.kind }, 'Sınır (konum) anahtarı'), h('option', { value: 'float', selected: p.kind === 'float' }, 'Şamandıralı seviye anahtarı'), h('option', { value: 'pressure', selected: p.kind === 'pressure' }, 'Basınç şalteri'), h('option', { value: 'temp', selected: p.kind === 'temp' }, 'Sıcaklık şalteri (termostat)'), h('option', { value: 'prox', selected: p.kind === 'prox' }, 'Endüktif (yaklaşma) sensörü'), h('option', { value: 'srr', selected: p.kind === 'srr' }, 'Sıvı seviye rölesi (elektrotlu)'))));
-        if (/^(coil|timer|lamp)$/.test(p.t)) wrap.append(field('Anma gerilimi', h('select', { id: 'prop-volt', onchange: e => { p.volt = +e.target.value === 230 ? undefined : +e.target.value; commit(); } },
+          h('option', { value: 'pos', selected: !p.kind }, 'Sınır (konum) anahtarı'), h('option', { value: 'float', selected: p.kind === 'float' }, 'Şamandıralı seviye anahtarı'), h('option', { value: 'pressure', selected: p.kind === 'pressure' }, 'Basınç şalteri'), h('option', { value: 'temp', selected: p.kind === 'temp' }, 'Sıcaklık şalteri (termostat)'), h('option', { value: 'prox', selected: p.kind === 'prox' }, 'Endüktif (yaklaşma) sensörü'), h('option', { value: 'cap', selected: p.kind === 'cap' }, 'Kapasitif sensör kontağı'), h('option', { value: 'srr', selected: p.kind === 'srr' }, 'Sıvı seviye rölesi (elektrotlu)'))));
+        if (/^(coil|relay|solenoid|timer|lamp)$/.test(p.t)) wrap.append(field('Anma gerilimi', h('select', { id: 'prop-volt', onchange: e => { p.volt = +e.target.value === 230 ? undefined : +e.target.value; commit(); } },
           h('option', { value: 230, selected: !p.volt || p.volt === 230 }, '230 V (faz-nötr)'), h('option', { value: 400, selected: p.volt === 400 }, '400 V (faz-faz)'))),
           h('p', { class: 'small muted' }, 'Anma değerinin çok üstünde gerilim verilirse bobin yanar.'));
         if (p.t === 'coil') wrap.append(h('label', { class: 'field' }, h('span', null, 'Faz koruma rölesi (FKR)'), h('input', { id: 'prop-fkr', type: 'checkbox', checked: !!p.fkr, onchange: e => { p.fkr = e.target.checked || undefined; commit(); } })));
@@ -741,6 +762,7 @@
         h('option', { value: '' }, '—'), coils.map(n => h('option', { value: n, selected: pw[key] === n }, n))));
       const pwType = h('select', { id: 'c-power', onchange: e => {
         const v = e.target.value;
+        if (v && !c.power) this.sim.setMain(false);
         c.power = v ? Object.assign({ type: v, main: coils[0] || 'K1', thermal: 'F2' }, v === 'reversing' ? { rev: coils[1] || 'K2' } : v === 'twospeed' ? { rev: coils[1] || 'K2', thermal2: 'F3' } : v === 'stardelta' ? { star: coils[1] || 'K2', delta: coils[2] || 'K3' } : v === 'autotrafo' ? { star: coils[1] || 'K1', delta: coils[2] || 'K2' } : v === 'dahlander' ? { rev: coils[1] || 'K2', star: coils[2] || 'K3', thermal2: 'F3' } : {}) : null;
         this.power.mount(this.sim); this.board.render(); this.buildPages(); this.renderDrawer();
       } }, h('option', { value: '' }, 'Yok'), h('option', { value: 'direct', selected: pw.type === 'direct' }, 'Direkt yol verme'),
