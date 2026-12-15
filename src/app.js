@@ -74,7 +74,7 @@
     },
     go(view, silent) {
       if (view !== 'lab') root.Lab.controlFullscreen?.toggle(false);
-      if (view !== 'plc') root.PLC.vw?.closeFullscreen?.();
+      if (view !== 'plc') root.PLC.drawingFullscreen?.toggle(false);
       document.querySelectorAll('.view').forEach(v => (v.hidden = v.id !== 'view-' + view));
       document.querySelectorAll('[data-go]').forEach(b => { const on = b.dataset.go === view; b.classList.toggle('active', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
       if (view === 'lab' && root.Lab.board) requestAnimationFrame(() => root.Lab.board.needFit && root.Lab.board.fit());

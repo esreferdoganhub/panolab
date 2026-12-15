@@ -949,7 +949,7 @@ h2, h3, h4 { font-weight: 800; letter-spacing: 0; }
 /* Görünüm araçları ve tam ekran */
 .viewport-fs { position: fixed; inset: 0; z-index: 9500; }
 body:has(.viewport-fs) { overflow: hidden; }
-.viewport-fs, .canvas-wrap:fullscreen, .pano-wrap:fullscreen, .plc-schema-view:fullscreen {
+.viewport-fs, .canvas-wrap:fullscreen, .pano-wrap:fullscreen, .plc-drawing:fullscreen {
   box-sizing: border-box;
   width: 100vw;
   height: 100dvh;

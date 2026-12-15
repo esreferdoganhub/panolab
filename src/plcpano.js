@@ -89,7 +89,7 @@
   }
 
   /* canlı görünüm: PanelView’in yakınlaştırma, tam ekran ve bilgi pencereleri aynen kullanılır */
-  function makeView(host, plc) {
+  function makeView(host, plc, fullscreen) {
     const V = class extends PL.PanelView {
       mountPlc() {
         this.M0 = buildModel(plc); this.plc = plc; this.angles = this.M0.groups.map(() => 0);
@@ -101,11 +101,8 @@
       act(a, down) {
         const [k, v] = String(a).split(':'); const pl = this.plc;
         if (k === 'btn' || k === 'sw' || k === 'sel') {
-          const f = this.field(v); if (!f || f.idx == null) return null; const i = f.idx, x = pl.p.inputs[i];
-          if (down) root.Sound?.play('button');
-          if (x && x.kind === 'sw') { if (down) pl.pressed[i] = !pl.pressed[i]; return null; }
-          if (down) { pl.pressed[i] = true; pl.pend.delete(i); pl.held.add(i); return a; }
-          pl.pend.add(i); pl.held.delete(i); return null;
+          const f = this.field(v);
+          return f && f.idx != null && pl.operateDrawingInput(f.idx, down) ? a : null;
         }
         if (!down) return null;
         if (k === 'ls') { if (root.UI) root.UI.toast('Sensörü süreç sahnesi sürer; sahnedeki nesneyi hareket ettirin.'); return null; }
@@ -149,20 +146,18 @@
         });
       }
     };
-    const v = new V(host, { controls: true }); v.mountPlc(); return v;
+    const v = new V(host, { controls: true, fullscreen }); v.mountPlc(); return v;
   }
 
   /* PLC sayfasındaki "Pano" sekmesi */
-  function panoTab(plc) {
+  function panoTab(plc, fullscreen) {
     const el = document.createElement('div'); el.className = 'pv-wrap';
     const box = document.createElement('div'); box.className = 'plc-pano-box'; const host = document.createElement('div'); box.appendChild(host); el.appendChild(box);
     const note = document.createElement('p'); note.className = 'small muted pv-note'; note.textContent = 'Tekerlekle yakınlaştırın, sürükleyerek gezinin. Kabloyu seçip uçlarını birlikte izleyin.'; el.appendChild(note);
-    const view = makeView(host, plc); let last = performance.now();
-    requestAnimationFrame(() => { if (host.isConnected) view.fit(); });
+    const view = makeView(host, plc, fullscreen); let last = performance.now();
     return {
       el, view,
       update() { const now = performance.now(); view.update(Math.min(0.1, (now - last) / 1000)); last = now; },
-      closeFullscreen() { view.toggleFull(false); },
       dispose() { view.dispose(); }
     };
   }

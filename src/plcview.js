@@ -30,13 +30,24 @@
     return d + (P.length > 1 ? 'L' + P[P.length - 1].join(' ') : '');
   }
 
-  /* giriş olayları: buton ya da anahtar */
-  function bindInputs(plc, host) {
-    host.addEventListener('pointerdown', e => {
-      const t = e.target.closest && e.target.closest('[data-in]'); if (!t) return; e.preventDefault(); root.Sound?.play('button');
-      const i = +t.dataset.in, x = plc.p.inputs[i];
-      if (x && x.kind === 'sw') plc.pressed[i] = !plc.pressed[i]; else { plc.pressed[i] = true; plc.pend.delete(i); plc.held.add(i); }
-    });
+  class DrawingView extends PL.PanelView {
+    constructor(host, plc, label, fullscreen) {
+      super(host, { controls: true, connections: false, label, fullscreen,
+        hint: 'Tekerlekle yakınlaştırın, sürükleyerek gezinin.' });
+      this.plc = plc;
+    }
+    act(action, down) {
+      return this.plc.operateDrawingInput(Number(action.slice('input:'.length)), down) ? action : null;
+    }
+  }
+
+  function mountDrawing(el, plc, label, fullscreen) {
+    const svg = el.querySelector('.pv-svg');
+    const box = document.createElement('div'); box.className = 'plc-pano-box';
+    const host = document.createElement('div'); box.append(host); el.prepend(box);
+    const view = new DrawingView(host, plc, label, fullscreen);
+    view.mountSvg(svg);
+    return view;
   }
 
   /* =====================================================================
@@ -70,7 +81,7 @@
     M.ins.forEach((o, k) => {
       const x = GX(k); const nc = o.kind === 'NC', sens = o.kind === 'sens', sw = o.kind === 'sw';
       const y1 = 92, y2 = 160;
-      let g = `<g class="sin" data-i="${o.i}"${sens ? '' : ` data-in="${o.i}"`}>`;
+      let g = `<g class="sin" data-i="${o.i}"${sens ? '' : ` data-act="input:${o.i}"`}>`;
       g += `<rect class="hit" x="${x - 34}" y="${y1 - 14}" width="68" height="${y2 - y1 + 28}" rx="6"/>`;
       g += L(`M${x} ${R24}V${y1 + 12}`, 'sw w1') + L(`M${x} ${y2 - 12}V${PT}`, 'sw w2');
       /* IEC kontak: sap, bıçak, itme düğmesi */
@@ -104,10 +115,11 @@
     const el = document.createElement('div'); el.className = 'pv-wrap';
     el.innerHTML = `<svg class="pv-svg pv-schema" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(plc.p.name)} PLC bağlantı şeması"><rect class="sheet" x="2" y="2" width="${W - 4}" height="${H - 4}" rx="6"/>${s}</svg>`
       + `<p class="small muted pv-note">Şema: CPU 230 V AC ile beslenir. Bu örnekte kuru kontaklı girişler ve röle çıkış yükleri 24 V DC ile çalışır. Pano sekmesi motor güç devresini ve 230 V AC çıkış yüklerini gösterir. Butonlara basarak devreyi çalıştırın; akım yolu kırmızı, çıkış yolu turuncu olur.</p>`;
-    bindInputs(plc, el);
     const ref = { ins: [...el.querySelectorAll('.sin')], outs: [...el.querySelectorAll('.sout')], leds: [...el.querySelectorAll('[data-iled]')], run: el.querySelector('.srun') };
     return {
       el,
+      attachViewport(fullscreen) { this.view = mountDrawing(el, plc, 'PLC şeması', fullscreen); },
+      dispose() { this.view?.dispose(); },
       update() {
         const m = plc.mem;
         ref.ins.forEach(g => { const i = +g.dataset.i; const on = !!m.I[i]; g.classList.toggle('on', on); g.classList.toggle('cl', on); g.classList.toggle('down', !!plc.pressed[i]); });
@@ -215,7 +227,7 @@
     const mscrew = (x, y) => `<g class="pvs"><circle class="pvsh" cx="${x + 1}" cy="${y + 1.3}" r="6.2"/><circle class="pvsc" cx="${x}" cy="${y}" r="6.2"/><path class="pvsl" d="M${x - 3.6} ${y - 1.5}L${x + 3.6} ${y + 1.5}M${x + 1.5} ${y - 3.6}L${x - 1.5} ${y + 3.6}"/></g>`;
     M.ins.forEach((o, i) => {
       const x = devX(i), nc = o.kind === 'NC', sens = o.kind === 'sens', sw = o.kind === 'sw';
-      fld += `<g class="pvin${sens ? ' sensor' : ''}" data-i="${o.i}"${sens ? '' : ` data-in="${o.i}"`}><title>${esc(o.tag + ' · ' + o.label + ' (' + o.a + ')')}</title>`
+      fld += `<g class="pvin${sens ? ' sensor' : ''}" data-i="${o.i}"${sens ? '' : ` data-act="input:${o.i}"`}><title>${esc(o.tag + ' · ' + o.label + ' (' + o.a + ')')}</title>`
         + `<rect class="pvsh2" x="${x - 25}" y="${DV_T + 6}" width="52" height="${DV_H}" rx="7"/><rect class="pvmod" x="${x - 26}" y="${DV_T}" width="52" height="${DV_H}" rx="7"/>${mscrew(x, DV_T + 18)}${mscrew(x, DV_B - 18)}`;
       if (sens) fld += `<rect class="pvsens" x="${x - 11}" y="${DV_T + 36}" width="22" height="56" rx="3"/>` + [0, 1, 2, 3, 4, 5].map(k => `<path class="pvthr" d="M${x - 11} ${DV_T + 40 + k * 5}h22"/>`).join('') + `<circle class="pvled sens" cx="${x}" cy="${DV_T + 98}" r="5"/><text class="pvn2" x="${x}" y="${DV_T + 112}" text-anchor="middle">NO</text>`;
       else fld += `<circle class="pvring" cx="${x}" cy="${DV_T + 62}" r="21"/><circle class="pvhead ${sw ? 'sel' : nc ? 'red' : 'green'}" cx="${x}" cy="${DV_T + 62}" r="16.5"/><circle class="pvhl" cx="${x - 5}" cy="${DV_T + 56}" r="5"/>` + (sw ? `<path class="pvmark" d="M${x} ${DV_T + 62}l7 -8"/>` : '') + `<text class="pvn2" x="${x}" y="${DV_T + 98}" text-anchor="middle">${nc ? 'NC' : sw ? 'SW' : 'NO'}</text>`;
@@ -237,13 +249,13 @@
     const el = document.createElement('div'); el.className = 'pv-wrap';
     el.innerHTML = `<svg class="pv-svg pv-visual" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(plc.p.name)} görsel pano"><defs><linearGradient id="g-plc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64808e"/><stop offset=".5" stop-color="#486370"/><stop offset="1" stop-color="#34464f"/></linearGradient><linearGradient id="g-plcs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a363d"/><stop offset="1" stop-color="#3a4a54"/></linearGradient></defs>${back}${wires.join('')}${front}${fld}${zones}</svg>`
       + `<p class="small muted pv-note">Görsel pano: CPU ~230 V AC ile beslenir (L1, N, PE), sensör ve butonlara L+ / M uçlarından 24 V DC verir. Butonlara dokunarak girişleri uygulayın; giriş ve çıkış ledleri, telde akış animasyonu ve lambalar canlı çalışır.</p>`;
-    bindInputs(plc, el);
     const geo = { W, H, PT, PB, PLX, PLW, PH, xt, xb, qm, nDQ, nB, devX, DV_T, DV_H, DV_B, LD_T, LD_H: DV_H, LD_B, BAR24, BAR0, TL, BL, M, wdata, nI, nO };
     const q = s => [...el.querySelectorAll(s)];
     const ref = { ins: q('.pvin'), outs: q('.pvout'), iled: q('.pvled.di[data-iled]'), oled: q('.pvled.dq[data-oled]'), sig: q('.pvw[data-w]'), rails: q('.pvw.rail'), st: q('[data-st]') };
     return {
       el, geo,
-      dispose() { },
+      attachViewport(fullscreen) { this.view = mountDrawing(el, plc, 'PLC görseli', fullscreen); },
+      dispose() { this.view?.dispose(); },
       update() {
         const m = plc.mem;
         ref.ins.forEach(g => { const i = +g.dataset.i; g.classList.toggle('down', !!plc.pressed[i]); g.classList.toggle('on', !!m.I[i]); });

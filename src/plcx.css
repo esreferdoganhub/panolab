@@ -165,7 +165,7 @@
 .pv-schema .blade{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
 .pv-schema .sin .bc,.pv-schema .sout .bc{display:none}.pv-schema .cl .bc{display:inline}.pv-schema .cl .bo{display:none}
 .pv-schema .act{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:3 2}.pv-schema .sin.down .act{stroke:var(--ink)}
-.pv-schema .sin .hit{fill:transparent;cursor:pointer}.pv-schema .sin:not([data-in]) .hit{cursor:default}
+.pv-schema .sin .hit{fill:transparent;cursor:pointer}.pv-schema .sin:not([data-act]) .hit{cursor:inherit}
 .pv-schema .sensb{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 3}
 .pv-schema .sin.on .w1,.pv-schema .sin.on .w2{stroke:#e53935;stroke-width:2.6}
 .pv-schema .sout.on .w1,.pv-schema .sout.on .w2,.pv-schema .sout.on .w3{stroke:#fb8c00;stroke-width:2.6}
@@ -238,7 +238,9 @@
 .pv-schema .sw.ac{stroke:var(--ink)}.pv-schema .sarrow{fill:var(--ink)}
 
 
-/* PLC Pano sekmesi */
+/* PLC çizim sekmeleri */
+.plc-drawing { display: grid; gap: 8px; min-width: 0; }
+.plc-drawing > .plcv-tabs { justify-self: start; }
 .plc-pano-box {
   position: relative;
   height: clamp(360px, 75dvh, 880px);
@@ -246,12 +248,11 @@
   border-radius: var(--r);
   overflow: hidden;
 }
-.plc-schema-tools { display: flex; justify-content: flex-end; }
-.plc-schema-view.is-full {
-  display: grid;
+.plc-pano-box .pv-svg { width: 100%; height: 100%; max-width: none; min-height: 0; cursor: grab; touch-action: none; }
+.plc-pano-box .pano-dragging > .pv-svg, .plc-pano-box .pano-dragging > .pv-svg * { cursor: grabbing; }
+.plc-drawing.is-full {
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
-  padding: 10px;
+  padding: 8px;
 }
-.plc-schema-view.is-full .pv-svg { width: 100%; height: 100%; max-width: none; }
-.plc-schema-view.is-full .pv-note { display: none; }
+.plc-drawing.is-full .plc-drawing-content > .pv-wrap, .plc-drawing.is-full .plc-pano-box { height: 100%; }
+.plc-drawing.is-full .pv-note { display: none; }

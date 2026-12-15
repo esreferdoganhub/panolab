@@ -862,6 +862,24 @@
       if (this.runBtn) { this.runBtn.className = 'runbtn ' + (v ? 'on' : ''); this.runBtn.textContent = v ? 'RUN' : 'STOP'; }
       if (this.sbRun) { this.sbRun.classList.toggle('active', v); this.sbStop.classList.toggle('active', !v); this.sbRun.setAttribute('aria-pressed', v); this.sbStop.setAttribute('aria-pressed', !v); }
     },
+    operateDrawingInput(i, down) {
+      const input = this.p.inputs[i];
+      if (!input) return false;
+      if (down) root.Sound?.play('button');
+      if (input.kind === 'sw') {
+        if (down) this.pressed[i] = !this.pressed[i];
+        return false;
+      }
+      if (down) {
+        this.pressed[i] = true;
+        this.pend.delete(i);
+        this.held.add(i);
+      } else {
+        this.pend.add(i);
+        this.held.delete(i);
+      }
+      return down;
+    },
 
     /* ---------- çizim ---------- */
     renderAll() { this.renderIO(); this.renderMain(); this.renderSide(); },
@@ -873,7 +891,9 @@
       return (this.p.names && this.p.names[a]) || '';
     },
     renderMain() {
-      if (this.vw && this.vw.dispose) this.vw.dispose();
+      this.vw?.dispose();
+      this.drawingFullscreen?.dispose();
+      this.drawingFullscreen = null;
       const el = this.main; el.innerHTML = ''; this.vw = null;
       this.host.classList.toggle('plcx-sc', this.view === 'intro' || !!this.def());
       if (this.view === 'intro') { this.runBtn = this.sbRun = null; el.append(this.introView()); return; }
@@ -889,16 +909,9 @@
       this.breakerButtons = breakers.map(([key, tag, onclick]) => ({ key, tag, button: h('button', { class: 'btn small', onclick }) }));
       this.syncBreakers();
       el.append(top, this.picker(), h('div', { class: 'row wrap' }, this.breakerButtons.map(b => b.button)));
-      const VT = [['schema', 'Şema'], ['visual', 'Görsel'], ['pano', 'Pano'], ['ladder', 'Ladder']];
-      el.append(h('div', { class: 'seg plcv-tabs', role: 'tablist', 'aria-label': 'Çizim türü' }, VT.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': this.vtab === k ? 'true' : 'false', class: this.vtab === k ? 'active' : '', onclick: () => { this.vtab = k; this.renderMain(); } }, l))));
-      this.vw = null;
-      if (this.vtab !== 'ladder' && root.PL?.PlcView) {
+      if (this.renderDrawingSection(el)) {
         this.rungEls = {};
-        this.vw = root.PL.PlcView[this.vtab](this);
-        if (this.vtab === 'schema') this.addSchemaFullscreen(this.vw);
-        el.append(this.vw.el);
         if (def) el.append(this.sceneBlock(def));
-        this.vw.update();
         return;
       }
       if (def) el.append(this.sceneBlock(def));
@@ -922,26 +935,47 @@
       el.append(h('button', { class: 'btn', onclick: () => { this.p.rungs.push(rung('', [[]], [null])); this.renderMain(); } }, '+ Network ekle'));
       this.updateRungs(true);
     },
-    addSchemaFullscreen(view) {
-      const button = h('button', {
-        class: 'btn small', 'aria-pressed': 'false', onclick: () => fullscreen.toggle()
-      }, 'Tam ekran');
-      const fullscreen = root.UI.fullscreen(view.el, active => {
-        button.textContent = active ? 'Tam ekrandan çık' : 'Tam ekran';
-        button.setAttribute('aria-pressed', String(active));
-        if (active) button.focus({ preventScroll: true });
+    renderDrawingSection(el) {
+      const drawing = h('section', { class: 'plc-drawing' });
+      const tabs = h('div', { class: 'seg plcv-tabs', role: 'tablist', 'aria-label': 'Çizim türü' });
+      const content = h('div', { class: 'plc-drawing-content' });
+      const options = [['schema', 'Şema'], ['visual', 'Görsel'], ['pano', 'Pano'], ['ladder', 'Ladder']];
+      const viewAvailable = this.vtab !== 'ladder' && !!root.PL?.PlcView;
+      const fullscreen = viewAvailable ? root.UI.fullscreen(drawing, active => this.vw?.view.onFullscreenChange(active)) : null;
+      this.drawingFullscreen = fullscreen;
+      const selectTab = id => {
+        if (id === this.vtab) return;
+        this.vtab = id;
+        if (!fullscreen || id === 'ladder') { this.renderMain(); return; }
+        mount();
+      };
+      const mount = () => {
+        this.vw?.dispose();
+        this.vw = root.PL.PlcView[this.vtab](this, fullscreen);
+        this.vw.attachViewport?.(fullscreen);
+        content.replaceChildren(this.vw.el);
+        tabs.querySelectorAll('[role="tab"]').forEach(button => {
+          const selected = button.dataset.view === this.vtab;
+          button.classList.toggle('active', selected);
+          button.setAttribute('aria-selected', String(selected));
+        });
+        this.vw.update();
+      };
+      for (const [id, label] of options) tabs.append(h('button', {
+        role: 'tab', 'data-view': id, 'aria-selected': String(this.vtab === id),
+        class: this.vtab === id ? 'active' : '', onclick: () => selectTab(id)
+      }, label));
+      drawing.append(tabs);
+      el.append(drawing);
+      if (!viewAvailable) return false;
+      drawing.append(content);
+      drawing.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || event.target.closest('dialog, [role="dialog"]') || !fullscreen.isFull()) return;
+        event.preventDefault();
+        fullscreen.toggle(false);
       });
-      view.el.classList.add('plc-schema-view');
-      view.el.tabIndex = -1;
-      view.el.prepend(h('div', { class: 'plc-schema-tools' }, button));
-      view.el.addEventListener('pointerdown', e => {
-        if (fullscreen.isFull() && !e.target.closest('button')) view.el.focus({ preventScroll: true });
-      });
-      view.el.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && fullscreen.isFull()) { e.preventDefault(); fullscreen.toggle(false); }
-      });
-      view.closeFullscreen = () => fullscreen.toggle(false);
-      view.dispose = () => fullscreen.dispose();
+      mount();
+      return true;
     },
     addRow(r) { if (r.rows >= 4) { toast('Bir network en fazla 4 kol içerebilir.'); return; } r.rows++; r.cells.push(Array(COLS).fill(null)); r.coils.push(null); this.renderMain(); },
     delRow(r) { r.rows--; r.cells.pop(); r.coils.pop(); r.v = r.v.filter(k => +k.split(':')[0] < r.rows - 1); this.renderMain(); },

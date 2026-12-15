@@ -853,8 +853,9 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       const B = (cls, title, html, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pb-btn ' + cls; b.title = title; b.setAttribute('aria-label', title); b.innerHTML = html; b.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); b.addEventListener('pointerdown', ev => ev.stopPropagation()); return b; };
       this.host.classList.add('pano-interactive');
       this.host.tabIndex = 0;
-      this.host.setAttribute('aria-label', 'Pano görüntüleme alanı');
-      const bar = document.createElement('div'); bar.className = 'pano-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Pano görünüm araçları');
+      const label = this.o.label || 'Pano';
+      this.host.setAttribute('aria-label', `${label} görüntüleme alanı`);
+      const bar = document.createElement('div'); bar.className = 'pano-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', `${label} görünüm araçları`);
       this.zoomLbl = document.createElement('span');
       this.zoomLbl.className = 'pb-pct';
       this.zoomLbl.title = 'Yakınlaştırma oranı';
@@ -862,27 +863,16 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       this.fsBtn = B('pb-fs', 'Tam ekran (F)', this.ico.full, () => this.toggleFull());
       bar.append(B('', 'Uzaklaştır (−)', I('<path d="M5 12h14"/>'), () => this.zoom(1 / 1.25)), this.zoomLbl, B('', 'Yakınlaştır (+)', I('<path d="M12 5v14M5 12h14"/>'), () => this.zoom(1.25)),
         Object.assign(document.createElement('span'), { className: 'pb-sep' }),
-        B('pb-fit', 'Ekrana sığdır (0)', 'Sığdır', () => this.fit()),
-        B('pb-connections', 'Bağlantıları ara', 'Bağlantılar', () => this.showConnections()), this.fsBtn);
+        B('pb-fit', 'Ekrana sığdır (0)', 'Sığdır', () => this.fit()));
+      if (this.o.connections !== false) bar.append(B('pb-connections', 'Bağlantıları ara', 'Bağlantılar', () => this.showConnections()));
+      bar.append(this.fsBtn);
       this.footer = document.createElement('div');
       this.footer.className = 'pano-footer';
       this.footer.append(this.info, bar);
       this.bar = bar;
       this.exitBtn = document.createElement('button'); this.exitBtn.type = 'button'; this.exitBtn.className = 'pano-exit'; this.exitBtn.innerHTML = this.ico.exit + '<span>Tam ekrandan çık</span><kbd>Esc</kbd>';
       this.exitBtn.addEventListener('click', () => this.toggleFull(false));
-      this.fullscreen = this.o.fullscreen ?? root.UI.fullscreen(this.host, active => {
-        this.syncFullscreenControls();
-        if (active) {
-          this.fullscreenReturn = document.activeElement;
-          this.host.focus({ preventScroll: true });
-          this.restoreView = this.vb.slice();
-          this.fit();
-        } else {
-          if (this.host.querySelector('.pi-ov')) root.PL.PanelInfo?.close();
-          if (this.restoreView) { this.vb = this.restoreView; this.restoreView = null; this.apply(); }
-          this.fullscreenReturn?.focus({ preventScroll: true });
-        }
-      });
+      this.fullscreen = this.o.fullscreen ?? root.UI.fullscreen(this.host, active => this.onFullscreenChange(active));
       this.host.addEventListener('keydown', ev => {
         if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest('dialog, [role=dialog], input, textarea, select, [contenteditable]')) return;
         const k = ev.key;
@@ -902,6 +892,19 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
         } else return;
         ev.preventDefault();
       });
+    }
+    onFullscreenChange(active) {
+      this.syncFullscreenControls();
+      if (active) {
+        this.fullscreenReturn = document.activeElement;
+        this.host.focus({ preventScroll: true });
+        this.restoreView = this.vb.slice();
+        this.fit();
+      } else {
+        if (this.host.querySelector('.pi-ov')) root.PL.PanelInfo?.close();
+        if (this.restoreView) { this.vb = this.restoreView; this.restoreView = null; this.apply(); }
+        if (this.fullscreenReturn?.isConnected) this.fullscreenReturn.focus({ preventScroll: true });
+      }
     }
     syncFullscreenControls() {
       if (!this.fsBtn) return;
@@ -928,24 +931,29 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     }
     mountR(r) {
       this.R = r;
-      this.host.classList.remove('tracing');
       this.host.innerHTML = `<svg class="pano${r.real ? ' real' : ''}" viewBox="0 0 ${r.W} ${r.H}" role="img" aria-label="Otomatik pano görünümü"><defs><radialGradient id="pl-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="var(--lc)"/><stop offset="1" stop-color="var(--lc)" stop-opacity=".25"/></radialGradient></defs>${r.svg}</svg>`;
-      if (this.bar) {
-        this.host.append(this.footer, this.exitBtn);
-        this.syncFullscreenControls();
-      } else this.host.append(this.info);
-      this.svg = this.host.firstChild; this.vb = [0, 0, r.W, r.H]; this.full = this.vb.slice();
-      this.hl = null; this.pinned = null; this.restoreView = null;
-      this.info.setAttribute('role', 'status');
-      this.tracePrompt = 'Kablonun üzerine gelerek uçlarını görün. Tıklayarak takibi sabitleyin.';
-      this.info.textContent = this.tracePrompt;
+      this.mountSvg(this.host.firstChild);
       this.devEls = {}; this.svg.querySelectorAll('.dev').forEach(g => (this.devEls[g.dataset.key] = g));
-      this.netEls = Object.create(null); this.svg.querySelectorAll('.cw, .wire-port').forEach(g => (this.netEls[g.dataset.net] = this.netEls[g.dataset.net] || []).push(g));
       this.valveEls = Object.fromEntries([...this.svg.querySelectorAll('.fcoil[data-lamp]')].map(g => [g.dataset.lamp, g]));
       this.btnEls = {}; this.svg.querySelectorAll('[data-act^="btn:"],[data-act^="sw:"],[data-act^="ls:"],[data-act^="sel:"]').forEach(g => (this.btnEls[g.dataset.act.split(':')[1]] = g));
       this.motorEls = [...this.svg.querySelectorAll('[data-motor]')].map(g => ({ rotor: g.querySelector('.m-rot'), rpm: g.querySelector('.mrun') }));
       this.rot = this.motorEls[0]?.rotor; this.mrun = this.motorEls[0]?.rpm;
-      this.sig = ''; this.bind();
+      this.sig = '';
+    }
+    mountSvg(svg) {
+      this.host.classList.remove('tracing');
+      this.host.replaceChildren(svg);
+      if (this.bar) {
+        this.host.append(this.footer, this.exitBtn);
+        this.syncFullscreenControls();
+      } else this.host.append(this.info);
+      this.svg = svg; this.vb = svg.getAttribute('viewBox').trim().split(/\s+/).map(Number); this.full = this.vb.slice();
+      this.hl = null; this.pinned = null; this.restoreView = null;
+      this.info.setAttribute('role', 'status');
+      this.tracePrompt = this.o.hint || 'Kablonun üzerine gelerek uçlarını görün. Tıklayarak takibi sabitleyin.';
+      this.info.textContent = this.tracePrompt;
+      this.netEls = Object.create(null); this.svg.querySelectorAll('.cw, .wire-port').forEach(g => (this.netEls[g.dataset.net] = this.netEls[g.dataset.net] || []).push(g));
+      this.updBar(); this.bind();
     }
     bind() {
       const svg = this.svg;
