@@ -44,7 +44,11 @@ test('Kablolanmamış yeni elemanlar SVG, mevcut sigorta ve kontaktör özgün p
   });
   const { svg, ports } = PL.panoInternal.render(circuit);
   assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
-  for (const art of ['role', 'selenoid-valf', 'kapasitif-sensor']) assert.match(svg, new RegExp('data-device-art="' + art + '"'));
+  for (const art of ['role', 'selenoid-valf', 'kapasitif-sensor']) {
+    assert.ok(svg.includes('data-device-art="' + art + '"'));
+    assert.ok(svg.includes('href="#pl-device-' + art + '"'));
+    assert.ok(PL.componentPreview(art).includes('href="#pl-device-' + art + '"'));
+  }
   for (const sprite of ['contactor', 'breaker', 'timer', 'plc']) assert.ok(svg.includes('href="#ref-' + sprite + '"'));
   assert.match(PL.componentPreview('kontaktor'), /href="#ref-contactor"/);
   assert.match(PL.componentPreview('otomat-sigorta'), /href="#ref-breaker"/);

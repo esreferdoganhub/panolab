@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Şeffaf kapaklı ara röle">
+  <defs>
+    <linearGradient id="pl-relay-case" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#cdd8d5"/><stop offset=".17" stop-color="#8a9d9d"/>
+      <stop offset=".50" stop-color="#536568"/><stop offset="1" stop-color="#2a373a"/>
+    </linearGradient>
+    <linearGradient id="pl-relay-edge" x2="100%" y2="0">
+      <stop stop-color="#465352"/><stop offset=".38" stop-color="#192422"/><stop offset=".81" stop-color="#525c59"/><stop offset="1" stop-color="#252f2d"/>
+    </linearGradient>
+    <linearGradient id="pl-relay-glass" x2="100%" y2="100%">
+      <stop stop-color="#f0f8f5" stop-opacity=".43"/><stop offset=".29" stop-color="#c2d5cc" stop-opacity=".08"/>
+      <stop offset=".60" stop-color="#dae9e3" stop-opacity=".20"/><stop offset="1" stop-color="#7e9c95" stop-opacity=".10"/>
+    </linearGradient>
+    <linearGradient id="pl-relay-winding" x2="0" y2="100%">
+      <stop stop-color="#d1a479"/><stop offset=".41" stop-color="#a36842"/><stop offset=".74" stop-color="#754629"/><stop offset="1" stop-color="#b2815d"/>
+    </linearGradient>
+    <linearGradient id="pl-relay-metal" x2="0" y2="100%">
+      <stop stop-color="#f2f2df"/><stop offset=".36" stop-color="#a7aea0"/>
+      <stop offset=".54" stop-color="#e6e7d5"/><stop offset="1" stop-color="#68746c"/>
+    </linearGradient>
+    <pattern id="pl-relay-turns" width="1.7" height="4" patternUnits="userSpaceOnUse">
+      <path d="M.55 0v4" stroke="#e5b18b" stroke-opacity=".53" stroke-width=".38"/>
+      <path d="M1.3 0v4" stroke="#482c20" stroke-opacity=".54" stroke-width=".43"/>
+    </pattern>
+  </defs>
+  <g id="pl-device-role">
+    <path d="M26 10h47l5 5v67l-7 4H29l-5-5V13Z" fill="#1e292a" opacity=".28" transform="translate(3 3)"/>
+    <path d="M22 9 27 5h43l6 5v68l-6 4H27l-5-5Z" fill="url(#pl-relay-edge)" stroke="#273434" stroke-width="1.2"/>
+    <rect x="20" y="7" width="51" height="69" rx="4" fill="url(#pl-relay-case)" stroke="#475856" stroke-width="1.1"/>
+    <path d="M24 11h43v61H24Z" fill="#313f3c" stroke="#acb9b0" stroke-width=".7"/>
+    <path d="M25 14h40v55H25Z" fill="#515e55"/>
+    <path d="M27 67V40h37v27Z" fill="#333f37"/>
+    <path d="M32 63h27m-27 4h27" stroke="#182421" stroke-width="1.1"/>
+    <rect x="27" y="40" width="20" height="22" rx="2.2" fill="#272f2b" stroke="#8a9a90" stroke-width=".65"/>
+    <rect x="29.3" y="42.3" width="15.3" height="16.8" rx="1.4" fill="url(#pl-relay-winding)"/>
+    <rect x="29.3" y="42.3" width="15.3" height="16.8" rx="1.4" fill="url(#pl-relay-turns)"/>
+    <path d="M30 40v22m15.5-22v22M26 44h21m-21 14h21" stroke="#1f2927" stroke-width="1.15"/>
+    <path d="M50 40h14l-1 5H50Zm.5 10h13l-2 3H50Zm0 10h13l-2 3H50Z" fill="url(#pl-relay-metal)" stroke="#434e44" stroke-width=".55"/>
+    <path d="m53 45 5 5m-5 5 5 5m-5 5 4 4" stroke="#c6aa72" fill="none" stroke-width="1.35"/>
+    <path d="M28 34h34" stroke="#a9bcb0" stroke-opacity=".6" stroke-width=".7"/>
+    <rect x="24" y="11" width="43" height="61" rx="2.7" fill="url(#pl-relay-glass)"/>
+    <path d="M24 13h41l-6 9H28l-4 4Z" fill="#e0ede5" opacity=".14"/>
+    <path d="M24 13v56m2-57h36" stroke="#e2eae4" stroke-opacity=".69" stroke-linecap="round" stroke-width="1"/>
+    <path d="M65 16v51m1 2-3 2" stroke="#152523" stroke-opacity=".38" stroke-width="1"/>
+    <rect x="28" y="19" width="35" height="12" rx="1.4" fill="#424f4a"/>
+    <text x="45.5" y="26.5" text-anchor="middle" fill="#edf0e5" font-family="system-ui,sans-serif" font-weight="680" font-size="5.2">ARA RÖLE</text>
+    <circle cx="60.5" cy="36.5" r="2.3" fill="#2a3630" stroke="#a0ad9c" stroke-width=".55"/>
+    <circle cx="60.5" cy="36.5" r="1.55" style="fill:var(--equipment-led,#617c65)"/>
+    <path d="M19 75h53l3 4v6H19l-2-3v-5Z" fill="url(#pl-relay-edge)" stroke="#222d2b" stroke-width=".9"/>
+    <path d="M20 76h51M20 81h52" fill="none" stroke="#84948a" stroke-opacity=".63" stroke-width=".55"/>
+    <g style="opacity:var(--equipment-pin-opacity,1)" fill="url(#pl-relay-metal)" stroke="#4e5b52" stroke-width=".48">
+      <path d="M23 84h4v7l-1 2h-2l-1-2Zm7 0h4v8l-1 2h-2l-1-2Zm7 0h4v8l-1 2h-2l-1-2Zm7 0h4v7l-1 2h-2l-1-2Z"/>
+      <path d="M51 84h4v7l-1 2h-2l-1-2Zm7 0h4v8l-1 2h-2l-1-2Zm7 0h4v8l-1 2h-2l-1-2Zm7 0h4v7l-1 2h-2l-1-2Z"/>
+    </g>
+  </g>
+</svg>

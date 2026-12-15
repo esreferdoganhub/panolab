@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Dişli gövdeli kapasitif sensör">
+  <defs>
+    <linearGradient id="pl-cap-steel" x2="0" y2="100%">
+      <stop stop-color="#6f817e"/><stop offset=".13" stop-color="#cad3ce"/>
+      <stop offset=".35" stop-color="#ecf0e9"/><stop offset=".54" stop-color="#aebbb7"/>
+      <stop offset=".79" stop-color="#849490"/><stop offset="1" stop-color="#5d6a67"/>
+    </linearGradient>
+    <linearGradient id="pl-cap-nut" x2="0" y2="100%">
+      <stop stop-color="#e6ebe3"/><stop offset=".24" stop-color="#b9c6c1"/>
+      <stop offset=".42" stop-color="#e1e8e1"/><stop offset=".68" stop-color="#9baaa5"/><stop offset="1" stop-color="#626f6b"/>
+    </linearGradient>
+    <linearGradient id="pl-cap-end" x2="0" y2="100%">
+      <stop stop-color="#6f8c92"/><stop offset=".22" stop-color="#4e717b"/>
+      <stop offset=".58" stop-color="#365a64"/><stop offset="1" stop-color="#253f48"/>
+    </linearGradient>
+    <linearGradient id="pl-cap-boot" x2="0" y2="100%">
+      <stop stop-color="#667774"/><stop offset=".42" stop-color="#3d4e4b"/><stop offset="1" stop-color="#263431"/>
+    </linearGradient>
+    <pattern id="pl-cap-threads" width="2.75" height="29" patternUnits="userSpaceOnUse" patternTransform="skewX(-9)">
+      <path d="M.54 0v29" stroke="#536661" stroke-opacity=".85" stroke-width=".48"/>
+      <path d="M1.34 0v29" stroke="#f1f5ec" stroke-opacity=".79" stroke-width=".44"/>
+    </pattern>
+  </defs>
+  <g id="pl-device-kapasitif-sensor">
+    <path d="M13 51h72l3 4v5H25l-9-5H8Z" fill="#273633" opacity=".19" transform="translate(2 3)"/>
+    <path d="M17 48H5q-2 0-3 2" fill="none" stroke="#253331" stroke-width="4.7" stroke-linecap="round"/>
+    <path d="M17 46.8H5" fill="none" stroke="#82948c" stroke-opacity=".63" stroke-width=".6" stroke-linecap="round"/>
+    <path d="M13 44h5l3-4h10v17H21l-3-4h-5Z" fill="url(#pl-cap-boot)" stroke="#263937" stroke-width=".95"/>
+    <path d="M17 45v7m2-9v11m2-13v15" stroke="#84938a" stroke-opacity=".57" stroke-width=".55" fill="none"/>
+    <path d="M26 37h54l4 4v15l-4 4H26l-3-4V41Z" fill="url(#pl-cap-steel)" stroke="#4c625e" stroke-width=".85"/>
+    <path d="M28 37.8h48v21.5H28Z" fill="url(#pl-cap-threads)"/>
+    <path d="M29 40h47m-48 16h47" stroke="#e0e9e2" stroke-opacity=".62" stroke-width=".62" fill="none"/>
+    <g fill="url(#pl-cap-nut)" stroke="#546762" stroke-width=".82">
+      <path d="M34 35h10l4 5v17l-4 5H34l-3-5V40Z"/>
+      <path d="M58 35h10l4 5v17l-4 5H58l-3-5V40Z"/>
+    </g>
+    <g fill="none" stroke="#697d76" stroke-width=".63">
+      <path d="M34 41h12m-12 15h12m12-15h12m-12 15h12"/>
+      <path d="M34 37v23m24-23v23" stroke="#e8ece2"/>
+    </g>
+    <path d="M77 37h7l4 4v15l-4 4h-7Z" fill="url(#pl-cap-end)" stroke="#334b51" stroke-width=".95"/>
+    <ellipse cx="85" cy="48.5" rx="3.3" ry="10.3" fill="#426875" stroke="#233e47" stroke-width=".72"/>
+    <path d="M84 40q-2 7-.6 12m-4-13h3" fill="none" stroke="#a9bec0" stroke-opacity=".62" stroke-width=".72"/>
+    <circle cx="27" cy="47.7" r="2" fill="#43534f" stroke="#899e8e" stroke-width=".47"/>
+    <circle cx="27" cy="47.7" r="1.35" style="fill:var(--equipment-led,#657f69)"/>
+  </g>
+</svg>
