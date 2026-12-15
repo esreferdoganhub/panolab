@@ -949,6 +949,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     }
     bind() {
       const svg = this.svg;
+      const interactiveTarget = '[data-act],[data-net],[data-info]';
       let held = null, pan = null;
       this.ptrs.clear();
       this.pinch = null;
@@ -957,14 +958,16 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
         this.zoom(factor, event.clientX - r.left, event.clientY - r.top);
       };
       svg.addEventListener('dblclick', event => {
-        if (!this.o.controls || event.target.closest('[data-act],[data-net],[data-info]')) return;
+        if (!this.o.controls || event.target.closest(interactiveTarget)) return;
         zoomAt(event, event.shiftKey ? 1 / 1.8 : 1.8);
       });
       svg.addEventListener('pointerdown', event => {
         if (event.button > 1) return;
         if (this.o.controls) this.host.focus({ preventScroll: true });
         this.ptrs.set(event.pointerId, { x: event.clientX, y: event.clientY });
-        svg.setPointerCapture?.(event.pointerId);
+        // Keep click events on the control or wire while pointer events bubble to the panel.
+        const captureTarget = event.target.closest(interactiveTarget) || svg;
+        captureTarget.setPointerCapture?.(event.pointerId);
         if (this.ptrs.size === 2) {
           const [a, b] = [...this.ptrs.values()];
           this.pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
