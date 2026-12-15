@@ -68,7 +68,7 @@
       grid.replaceChildren(...results.map(entry => {
         const src = 'https://www.coilpath.app/malzemeler/' + entry.id + '/';
         const action = fn => () => { close(); fn(); };
-        const preview = h('div', { class: 'component-preview', html: root.PL.DeviceArt.svg(entry.id, 0, 0, 110, 110) });
+        const preview = h('div', { class: 'component-preview', html: root.PL.componentPreview(entry.id) });
         return h('article', { class: 'component-card' }, preview,
           h('div', { class: 'component-text' },
             h('h3', null, entry.name), h('p', null, entry.description),

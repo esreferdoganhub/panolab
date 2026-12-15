@@ -253,7 +253,7 @@
 
     /* pano görünümü devre değiştiyse yeniden kurulur */
     mountPano() {
-      const sig = JSON.stringify([this.c.parts, this.c.wires, this.c.power, this.c.mine, this.c.vectorPanel, PL.Norm.settings()]);
+      const sig = JSON.stringify([this.c.parts, this.c.wires, this.c.power, PL.Norm.settings()]);
       if (sig === this.panoSig && this.pano.sim === this.sim) return;
       this.panoSig = sig; this.pano.mount(this.sim);
     },

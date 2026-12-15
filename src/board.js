@@ -528,8 +528,8 @@
         np.label = { prox: 'Endüktif', cap: 'Kapasitif', float: 'Flatör' }[g.kind] || np.label;
       }
       if (ty === 'fuse') this.sim.off[np.id] = true;
+      if (ty === 'relay' || ty === 'solenoid' || g.kind === 'cap') np.newBody = true;
       c.parts.push(np);
-      c.vectorPanel = true;
       this.commit(np);
       this.select({ kind: 'part', id: np.id });
       return np;

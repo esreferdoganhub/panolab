@@ -98,7 +98,7 @@
       const n = nums[p.id] || [], nets = at(p), [na, nb] = nets;
       switch (p.t) {
         case 'fuse': { const d = dev(p.id, 'mcb1', { tag: '-' + tag(p.name), id: p.id, name: p.name, rating: 'C6' }); term(d, 'top', '1', na, 0); term(d, 'bot', '2', nb, 0); break; }
-        case 'relay': case 'coil': { const d = dev(p.name, 'contactor', { tag: '-' + tag(p.name), name: p.name, rating: pw ? 'AC-3' : 'AC-1' }); d.auxRelay = p.t === 'relay'; term(d, 'top', 'A1', na, 10); term(d, 'bot', 'A2', nb, 10); break; }
+        case 'relay': case 'coil': { const d = dev(p.name, 'contactor', { tag: '-' + tag(p.name), name: p.name, rating: pw ? 'AC-3' : 'AC-1' }); d.auxRelay = p.t === 'relay'; d.newBody = p.newBody; term(d, 'top', 'A1', na, 10); term(d, 'bot', 'A2', nb, 10); break; }
         case 'timer': { const d = dev(p.name, 'timer', { tag: '-' + tag(p.name), name: p.name, preset: p.preset || 3, mode: p.mode || 'on' }); d.preset = p.preset || 3; d.mode = p.mode || 'on'; term(d, 'top', 'A1', na, 10); term(d, 'bot', 'A2', nb, 10); break; }
         case 'no': case 'nc': {
           const d = devs[p.ref] || dev(p.ref, 'contactor', { tag: '-' + tag(p.ref), name: p.ref });
@@ -115,7 +115,7 @@
         }
         case 'lamp': case 'horn': { const d = dev(p.id, 'lamp', { tag: '-' + tag(p.name), part: p, horn: p.t === 'horn' }); term(d, 'top', 'X1', na, 0); term(d, 'bot', 'X2', nb, 0); break; }
         case 'solenoid':
-          field.push({ key: p.name, name: p.name, tag: '-' + tag(p.name), label: p.label || 'Valf', solenoid: true,
+          field.push({ key: p.name, name: p.name, tag: '-' + tag(p.name), label: p.label || 'Valf', solenoid: true, newBody: p.newBody,
             blocks: [{ a: 'A1', b: 'A2', na, nb, t: p.t }] });
           break;
         case 'sw2': case 'sw4': case 'socket': {
@@ -125,7 +125,7 @@
         }
         case 'btnNO': case 'btnNC': case 'sw': case 'ls': case 'lsnc': case 'estop': case 'sel1': case 'sel2': {
           let d = fieldBy[p.name];
-          if (!d) { d = fieldBy[p.name] = { key: p.name, name: p.name, tag: '-' + tag(p.name), label: p.label || '', sw: p.t === 'sw', ls: p.t === 'ls' || p.t === 'lsnc', estop: p.t === 'estop', sel: p.t === 'sel1' || p.t === 'sel2', kind: p.kind, blocks: [], nc: p.t === 'btnNC' }; field.push(d); }
+          if (!d) { d = fieldBy[p.name] = { key: p.name, name: p.name, tag: '-' + tag(p.name), label: p.label || '', sw: p.t === 'sw', ls: p.t === 'ls' || p.t === 'lsnc', estop: p.t === 'estop', sel: p.t === 'sel1' || p.t === 'sel2', kind: p.kind, newBody: p.newBody, blocks: [], nc: p.t === 'btnNC' }; field.push(d); }
           if (p.t === 'btnNO' && !d.sw) d.nc = d.nc && false;
           d.blocks.push({ a: n[0], b: n[1], na, nb, t: p.t });
           break;
@@ -332,7 +332,7 @@
   /* sinyal lambası: renk başına söner / yanar lens degradesi ve ışık halesi */
   const LAMPC = Object.assign({}, (PL.LAMP || {}), { horn: '#d8d8d8' });
   const lampDefs = Object.entries(LAMPC).map(([k, c]) => `<radialGradient id="g-lo-${k}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${shade(c, -.05)}"/><stop offset=".55" stop-color="${shade(c, -.5)}"/><stop offset="1" stop-color="${shade(c, -.78)}"/></radialGradient><radialGradient id="g-ln-${k}" cx=".45" cy=".42" r=".72"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${shade(c, .6)}"/><stop offset=".62" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -.3)}"/></radialGradient><radialGradient id="g-lh-${k}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset=".4" stop-color="${c}" stop-opacity=".4"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
-  const DEFS = PALS.map(palDefs).join('\n') + lampDefs + `
+  const DEFS = PL.DeviceArt.defs + PALS.map(palDefs).join('\n') + lampDefs + `
 <!--ref-breaker--><!--ref-contactor--><!--ref-panel--><!--ref-timer--><!--ref-plc-->
 <clipPath id="ref-motor-outline"><path d="M290 1301H316V1264H340L346 1271H392L399 1268H480L491 1272H513Q559 1271 564 1312V1335Q561 1352 539 1352H493V1369H460V1353H359V1371H333V1357H320V1321H290Z"/></clipPath>
 <clipPath id="ref-prox-outline"><path d="M754 1251H781V1247H801V1251H879V1248H885V1254H896V1279H885V1285H879V1281H801V1287H781V1282H754Z"/></clipPath>
@@ -380,8 +380,6 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     const { x, y, w, h } = d;
     const label = (t, up, tx, ty, row = 'm', routeX = tx) => ({ t, up, x: tx, y: ty, row, routeX });
     const both = d.top.map(t => [t, true]).concat(d.bot.map(t => [t, false]));
-    if (d.vector) return d.top.map((t, i) => label(t, true, x + w * (i + .5) / d.top.length, y + 15))
-      .concat(d.bot.map((t, i) => label(t, false, x + w * (i + .5) / d.bot.length, y + h - 15)));
     if (['mcb1', 'mcb3'].includes(d.kind)) {
       const cropWidth = d.kind === 'mcb3' ? breakerCrop[2] : 252;
       return both.map(([t, up]) => label(t, up, x + ([181, 442, 702][Math.floor((Number(t.num) - 1) / 2)] - 55) * w / cropWidth,
@@ -567,6 +565,17 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     return photoFace(d, plcCrop, art + led(1310, 441, 'data-run="1"') + '</g>');
   }
 
+  function motorFace(x, y) {
+    return photoFace({ x, y, w: 258, h: 102 }, [290, 1264, 275, 108],
+      `<g clip-path="url(#ref-motor-outline)"><use href="#ref-plc"/>
+          <rect x="423" y="1280" width="37" height="11" fill="#c4c5be"/>
+        </g>`);
+  }
+  function proxFace(x, y) {
+    return photoFace({ x, y, w: 80, h: 25 }, [754, 1247, 142, 40],
+      '<g clip-path="url(#ref-prox-outline)"><use href="#ref-plc"/><rect x="800" y="1260" width="77" height="16" fill="#a6aeb0"/></g>');
+  }
+
   function drawDevice(d, M, ends, noWires, RT) {
     const { x, y, w, h } = d; const pcol = M.pcol;
     let s = `<g class="dev d-${d.kind} pal-${palOf(d)}" data-key="${e(d.key)}" data-info="dev:${e(d.key)}">`;
@@ -594,24 +603,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       }
     }
     const dark = ['mpcb', 'rcd'].includes(d.kind);
-    const cx = x + w / 2, cy = y + h / 2;
-    if (d.vector) {
-      s += `<rect class="body dk" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
-      const artHeight = h - 35;
-      const action = d.kind === 'mcb1' ? 'fuse:' + e(d.id) : d.kind === 'mcb3' ? 'f1' : '';
-      s += `<g${action ? ' data-act="' + action + '"' : ''}><rect class="face-switch-hit" x="${x}" y="${y + 17}" width="${w}" height="${artHeight}"/>`
-        + PL.DeviceArt.svg(d.vector, x, y + 18, w, artHeight, { color: PL.LAMP[d.part?.color] }) + '</g>';
-      for (const pin of termLayout(d))
-        s += screw(pin.x, pin.y) + `<text class="ct-mark" x="${pin.x}" y="${pin.y + (pin.up ? 15 : -10)}" text-anchor="middle">${e(pin.t.num)}</text>`;
-      if (d.kind === 'thermal') {
-        s += `<g data-act="thtest:${e(d.name)}"><rect class="face-switch-hit" x="${cx}" y="${cy - 16}" width="${w / 2}" height="30"/><title>Termik test</title></g>`
-          + `<g data-act="threset:${e(d.name)}"><rect class="face-switch-hit" x="${x}" y="${cy - 16}" width="${w / 2}" height="30"/><title>Termik reset</title></g>`;
-      }
-      if (d.kind === 'timer') {
-        d.dial = [cx, cy];
-        s += '<path class="tprog" d=""/>';
-      }
-    } else if (d.kind === 'plc') s += plcBody(d);
+    if (d.kind === 'plc') s += plcBody(d);
     else if (d.kind === 'contactor' && !d.auxRelay) s += contactorBody(d);
     else if (d.kind === 'thermal') s += thermalBody(d);
     else if (d.kind === 'timer') s += timerBody(d);
@@ -623,7 +615,10 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       d.top.forEach((t, i) => (s += screw(pos(d.top, i), ty) + `<text class="tn" x="${pos(d.top, i)}" y="${ty + 15.5}" text-anchor="middle">${e(t.num)}</text>`));
       d.bot.forEach((t, i) => (s += screw(pos(d.bot, i), by) + `<text class="tn" x="${pos(d.bot, i)}" y="${by - 9.5}" text-anchor="middle">${e(t.num)}</text>`));
     }
-    if (!d.vector && d.auxRelay) {
+    const cx = x + w / 2, cy = y + h / 2;
+    if (d.auxRelay && d.newBody) {
+      s += PL.DeviceArt.svg('role', x + 3, y + 24, w - 6, h - 48, { connectors: false });
+    } else if (d.auxRelay) {
       s += `<rect class="aux-relay" x="${cx - 20}" y="${cy - 30}" width="40" height="60" rx="4"/>`
         + `<text class="pbt" x="${cx}" y="${cy + 18}" text-anchor="middle">RÖLE</text>`
         + `<circle class="aux-relay-led" cx="${cx}" cy="${cy - 9}" r="5"/>`;
@@ -641,7 +636,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       s += `<rect class="face dkf" x="${x + 8}" y="${cy - 32}" width="${w - 16}" height="64" rx="3"/>`;
       for (let i = 0; i < 3; i++) { const bx = x + w * (i + 0.5) / 3; s += `<ellipse class="tcore" cx="${bx}" cy="${cy - 8}" rx="9" ry="14"/><ellipse class="tcore" cx="${bx}" cy="${cy - 8}" rx="4" ry="8"/>`; }
       s += `<text class="rt inv" x="${cx}" y="${cy + 24}" text-anchor="middle">OTO TRAFO ${e(d.rating)}</text>`;
-    } else if (d.kind === 'lamp' && !d.vector) {
+    } else if (d.kind === 'lamp') {
       const k = d.horn ? 'horn' : (PL.LAMP && PL.LAMP[d.part.color] ? d.part.color : 'white'); const col = LAMPC[k]; const R = 15;
       let rays = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r0 = 25, r1 = i % 2 ? 31 : 36; rays += `M${(cx + r0 * Math.cos(a)).toFixed(1)} ${(cy + r0 * Math.sin(a)).toFixed(1)}L${(cx + r1 * Math.cos(a)).toFixed(1)} ${(cy + r1 * Math.sin(a)).toFixed(1)}`; }
       s += `<g class="lampg" style="--lc:${col}"><circle class="lamp-halo" cx="${cx}" cy="${cy}" r="58" fill="url(#g-lh-${k})"/><path class="lamp-rays" d="${rays}"/>`
@@ -661,10 +656,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
   function render(c) { return renderModel(model(c)); }
   function renderModel(M) {
     const mode = wireMode(); LIVE = mode === 'real-live'; REAL = mode !== 'simple';
-    M.c = M.c || {};
-    const vector = M.c.mine || M.c.vectorPanel;
-    for (const device of M.rail) device.vector = vector ? PL.DeviceArt.rail(device) : '';
-    setGeo(M); const { plateR } = layout(M); const RT = REAL ? plan(M, plateR, 20) : null;
+    M.c = M.c || {}; setGeo(M); const { plateR } = layout(M); const RT = REAL ? plan(M, plateR, 20) : null;
     const ends = Object.create(null), ports = [];
     const add = (net, label, x, y, screwHead = false) => {
       if (!net) return;
@@ -735,10 +727,7 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
         field += lx.map((x, i) => screw(x, ly) + `<text class="tn sm" x="${x + 7.5}" y="${ly + 14}">${['W2', 'U2', 'V2'][i]}</text>`).join('');
       }
       const mcx = (bx0 + bx1) / 2, my = tb + 66;
-      const art = vector ? PL.DeviceArt.svg(M.pw?.type === 'dahlander' ? 'dahlander-motor' : 'asenkron-motor', mcx - 133, my - 65, 258, 220) : photoFace({ x: mcx - 131, y: my + 4, w: 258, h: 102 }, [290, 1264, 275, 108],
-        `<g clip-path="url(#ref-motor-outline)"><use href="#ref-plc"/>
-          <rect x="423" y="1280" width="37" height="11" fill="#c4c5be"/>
-        </g>`);
+      const art = motorFace(mcx - 131, my + 4);
       field += `<g class="motor-v" data-motor="${e(motor.name)}" ${M.pw && M.pw.rcd ? 'data-act="leak:1"' : 'data-info="motor:' + e(motor.name) + '"'}>
         ${art}
         <g class="m-rot" transform="translate(${mcx - 134} ${my + 48})"><circle class="m-disc" r="8"/><path class="m-key" d="M0 -7V0"/></g>
@@ -799,19 +788,15 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
         const hx = fx + f.w / 2; const red = /stop|dur/i.test(f.label) || (f.blocks.every(b => b.t === 'btnNC'));
         const glyph = f.kind === 'pressure' ? `<circle class="sg-d" cx="${hx}" cy="${hy - 32}" r="15"/><path class="sg-n" d="M${hx} ${hy - 32}L${hx + 8} ${hy - 40}"/><circle class="ls-p" cx="${hx}" cy="${hy - 32}" r="2.5"/>`
           : f.kind === 'temp' ? `<rect class="sg-d" x="${hx - 4}" y="${hy - 50}" width="8" height="30" rx="4"/><circle class="sg-b" cx="${hx}" cy="${hy - 18}" r="7"/><path class="sg-m" d="M${hx} ${hy - 18}V${hy - 42}"/>`
-          : f.kind === 'prox' ? photoFace({ x: hx - 40, y: hy - 44, w: 80, h: 25 }, [754, 1247, 142, 40],
-            '<g clip-path="url(#ref-prox-outline)"><use href="#ref-plc"/><rect x="800" y="1260" width="77" height="16" fill="#a6aeb0"/></g>')
+          : f.kind === 'prox' ? proxFace(hx - 40, hy - 44)
+          : f.kind === 'cap' && f.newBody ? PL.DeviceArt.svg('kapasitif-sensor', hx - 42, hy - 68, 84, 84)
           : f.kind === 'cap' ? `<rect class="sg-d" x="${hx - 16}" y="${hy - 45}" width="32" height="22" rx="8"/><path class="sg-m" d="M${hx - 4} ${hy - 42}v15m8-15v15"/>`
           : f.kind === 'srr' ? `<path class="sg-m" d="M${hx - 12} ${hy - 46}V${hy - 14}M${hx} ${hy - 46}V${hy - 20}M${hx + 12} ${hy - 46}V${hy - 26}"/>`
           : f.kind === 'float' ? `<ellipse class="sg-d" cx="${hx}" cy="${hy - 30}" rx="17" ry="9"/><path class="ls-l" d="M${hx} ${hy - 21}V${hy - 6}"/>`
           : `<g class="ls-arm" style="transform-origin:${hx}px ${hy - 6}px"><path class="ls-l" d="M${hx} ${hy - 6}V${hy - 42}"/><circle class="ls-r" cx="${hx}" cy="${hy - 44}" r="8"/></g>`;
-        const art = vector && PL.DeviceArt.field(f);
-        if (art) {
-          const action = f.solenoid ? '' : (f.ls ? 'ls:' : f.sel ? 'sel:' : (f.sw || f.estop) ? 'sw:' : 'btn:') + e(f.name);
-          const kind = f.solenoid ? 'fcoil' : f.ls ? 'lsh' : 'pbh';
-          s += `<g class="${kind}" ${f.solenoid ? 'data-lamp="' + e(f.name) + '"' : 'data-act="' + action + '"'}><rect class="face-switch-hit" x="${hx - 34}" y="${hy - 35}" width="68" height="70"/>`
-            + PL.DeviceArt.svg(art, hx - 38, hy - 38, 76, 76, { stop: red }) + '</g>';
-        } else if (f.ls) s += `<g class="lsh" data-act="ls:${e(f.name)}"><rect class="ls-b" x="${hx - 22}" y="${hy - 20}" width="44" height="40" rx="5"/>${glyph}<circle class="ls-p" cx="${hx}" cy="${hy - 6}" r="5"/><text class="bht dk" x="${hx}" y="${hy + 13}" text-anchor="middle">${e((f.label || '').toUpperCase().slice(0, 10))}</text></g>`;
+        if (f.ls) s += `<g class="lsh" data-act="ls:${e(f.name)}"><rect class="ls-b" x="${hx - 22}" y="${hy - 20}" width="44" height="40" rx="5"/>${glyph}<circle class="ls-p" cx="${hx}" cy="${hy - 6}" r="5"/><text class="bht dk" x="${hx}" y="${hy + 13}" text-anchor="middle">${e((f.label || '').toUpperCase().slice(0, 10))}</text></g>`;
+        else if (f.solenoid && f.newBody) s += `<g class="fcoil" data-lamp="${e(f.name)}">`
+          + PL.DeviceArt.svg('selenoid-valf', hx - 42, hy - 46, 84, 84) + '</g>';
         else if (f.solenoid) s += `<g class="fcoil" data-lamp="${e(f.name)}"><rect class="pb blue" x="${hx - 20}" y="${hy - 14}" width="40" height="26" rx="4"/><text class="pbt" x="${hx}" y="${hy + 3}" text-anchor="middle">VALF</text></g>`;
         else if (f.lamp) { const col = PL.LAMP[f.color] || PL.LAMP.green; s += `<g class="flamp" data-lamp="${e(f.name)}" style="--lc:${col}"><circle class="fl-halo" cx="${hx}" cy="${hy}" r="46"/><circle class="bz" cx="${hx}" cy="${hy}" r="28"/><circle class="fl-lens" cx="${hx}" cy="${hy}" r="20"/><path class="fl-hl" d="M${hx - 13} ${hy - 4}a14 14 0 0 1 13 -11"/></g>`; }
         else if (f.estop) s += `<g class="esh" data-act="sw:${e(f.name)}"><circle class="es-b" cx="${hx}" cy="${hy}" r="31"/><circle class="es-m" cx="${hx}" cy="${hy}" r="25"/><path class="es-hl" d="M${hx - 15} ${hy - 11}a18 18 0 0 1 14 -9"/><text class="bht" x="${hx}" y="${hy + 4}" text-anchor="middle">STOP</text></g>`;
@@ -1210,6 +1195,32 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
       }
     }
   }
+  const catalogueParts = {
+    kontaktor: { kind: 'contactor', volt: 230 },
+    'termik-role': { kind: 'thermal' },
+    'otomat-sigorta': { kind: 'mcb1', rating: 'C6' },
+    'zaman-rolesi': { kind: 'timer', preset: 3, mode: 'on' },
+    plc: { kind: 'plc', nDQ: 6 }
+  };
+  function componentPreview(id) {
+    const frame = (width, height, svg) =>
+      `<svg class="pano component-original" data-reference-device="${id}" width="132" height="126" viewBox="0 0 ${width} ${height}" aria-hidden="true">${svg}</svg>`;
+    const known = catalogueParts[id];
+    if (known) {
+      const [w, h] = BODY[known.kind];
+      const part = { ...known, w, h, x: 0, y: 0, top: [], bot: [] };
+      if (part.kind === 'plc') {
+        part.top = plcSupply.concat(Array.from({ length: 8 }, (_, i) => 'I0.' + i)).map(num => ({ num }));
+        part.bot = ['PN', '1L', 'Q0.0', 'Q0.1', 'Q0.2', '2L', 'Q0.3', 'Q0.4', 'Q0.5'].map(num => ({ num }));
+      }
+      const body = { contactor: contactorBody, thermal: thermalBody, mcb1: breakerBody, timer: timerBody, plc: plcBody };
+      return frame(part.w, part.h, body[part.kind](part));
+    }
+    if (id === 'asenkron-motor') return frame(258, 102, motorFace(0, 0));
+    if (id === 'enduktif-sensor') return frame(80, 25, proxFace(0, 0));
+    return PL.DeviceArt.svg(id, 0, 0, 132, 126);
+  }
+
   /* Kartlar için etkileşimsiz, tek seferlik pano resmi. crop: yalnız pano sacı (saha cihazları olmadan) */
   PL.panoSvg = function (c, opt) {
     const r = render(c); const crop = !opt || opt.crop !== false;
@@ -1217,5 +1228,5 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     return `<svg class="pano pthumb${r.real ? ' real' : ''}" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs></defs>${r.svg}</svg>`;
   };
   PL.panoInternal = { drawDevice, DEFS, housing, PALS, layout: termLayout, palOf, liveHex, render, renderModel, colorOf };
-  PL.PanelView = PanelView; PL.panelModel = model;
+  PL.PanelView = PanelView; PL.panelModel = model; PL.componentPreview = componentPreview;
 })(window);

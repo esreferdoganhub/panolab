@@ -1042,6 +1042,7 @@ body:has(.viewport-fs) { overflow: hidden; }
   min-height: 120px;
   background: var(--sheet);
 }
+.component-preview > .component-original { width: 132px; height: 126px; padding: 0; }
 .device-art { pointer-events: none; }
 .pano :is(.on, .lit) .device-indicator { fill: #7debb5; }
 .component-text { display: grid; align-content: start; gap: 6px; padding: 10px; }
