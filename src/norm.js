@@ -109,6 +109,33 @@
     return single(c) ? { power: 1, control: 1, total: 1, single: true } : { power: 1, control: 2, total: 2 };
   }
 
+  function grid(x, y, width, height, id, step = 12) {
+    const major = step * 5;
+    return `<defs><pattern id="${id}-minor" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><path class="sheet-grid-minor" d="M${step} 0H0V${step}"/></pattern>`
+      + `<pattern id="${id}" width="${major}" height="${major}" patternUnits="userSpaceOnUse"><rect width="${major}" height="${major}" fill="url(#${id}-minor)"/><path class="sheet-grid-major" d="M${major} 0H0V${major}"/></pattern></defs>`
+      + `<rect class="sheet-grid" x="${x}" y="${y}" width="${width}" height="${height}" fill="url(#${id})"/>`;
+  }
+
+  function diagramSheet(width, height, id, project, title) {
+    const margin = 25, bottom = 48, head = 10, columns = width >= 650 ? 8 : width >= 430 ? 5 : 4;
+    const stamp = Math.min(width * .68, 420), start = width - stamp, page = width - 52;
+    const cols = Array.from({ length: columns }, (_, i) => `<text x="${(i + .5) * width / columns}" y="-14" text-anchor="middle">${i + 1}</text>`
+      + (i ? `<path d="M${i * width / columns} -${margin}V-${head}"/>` : '')).join('');
+    const rows = Array.from({ length: 6 }, (_, i) => {
+      const y = (i + .5) * height / 6;
+      const split = i * height / 6;
+      return `<text x="-17" y="${y}" text-anchor="middle">${'ABCDEF'[i]}</text><text x="${width + 17}" y="${y}" text-anchor="middle">${'ABCDEF'[i]}</text>`
+        + (i ? `<path d="M-${margin} ${split}H-${head}M${width + head} ${split}H${width + margin}"/>` : '');
+    }).join('');
+    const bg = `<g class="tech-sheet" aria-hidden="true"><rect class="sheet-base" x="-${margin}" y="-${margin}" width="${width + margin * 2}" height="${height + margin + bottom}"/>`
+      + grid(0, 0, width, height, id + '-grid')
+      + `<path d="M-${head} -${head}H${width + head}V${height + 8}H-${head}Z" class="sheet-frame"/>${cols}${rows}`
+      + `<path class="sheet-frame" d="M${start} ${height + 8}V${height + 36}H${width + head}V${height + 8}M${page} ${height + 8}V${height + 36}"/>`
+      + `<text class="sheet-caption" x="${start + 7}" y="${height + 19}">${esc(title)}</text><text class="sheet-project" x="${start + 7}" y="${height + 31}">${esc(clip(project, Math.floor((page - start - 12) / 6)))}</text>`
+      + `<text class="sheet-caption" x="${page + 7}" y="${height + 19}">Sayfa</text><text class="sheet-project" x="${page + 7}" y="${height + 31}">1 / 1</text></g>`;
+    return { bg, viewBox: `${-margin} ${-margin} ${width + 2 * margin} ${height + margin + bottom}` };
+  }
+
   /* Pafta çerçevesi (ISO 5457 bölge sistemi): üstte sütun numaraları, solda satır harfleri, altta antet.
      box = içerik sınırı (birim) */
   function frame(box, info) {
@@ -125,6 +152,8 @@
     const loc = (x, y) => colOf(x) + rowOf(y);
     let s = `<g class="frame">`;
     s += `<rect class="fr" x="${fx0 * G}" y="${fy0 * G}" width="${(fx1 - fx0) * G}" height="${(fy1 - fy0) * G}"/>`;
+    const gridId = 'norm-grid-' + String(info.title).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    s += grid(gx0 * G, gy0 * G, (fx1 - gx0) * G, (ty - gy0) * G, gridId, G);
     s += `<line class="fr" x1="${gx0 * G}" y1="${gy0 * G}" x2="${fx1 * G}" y2="${gy0 * G}"/>`;
     s += `<line class="fr" x1="${gx0 * G}" y1="${fy0 * G}" x2="${gx0 * G}" y2="${ty * G}"/>`;
     for (let i = 0; i < ncol; i++) {
@@ -238,5 +267,5 @@
     return r;
   }
 
-  PL.Norm = { contentBox, controlFrame, controlRefs, settings, saveSettings, designations, tagFn, tr, numbering, pages, frame, terminals, wireNumbers, isMpcb, single, COLW };
+  PL.Norm = { contentBox, controlFrame, controlRefs, settings, saveSettings, designations, tagFn, tr, numbering, pages, frame, diagramSheet, terminals, wireNumbers, isMpcb, single, COLW };
 })(window);

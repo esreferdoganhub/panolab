@@ -11,6 +11,8 @@
   --f-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --f-disp: 'Barlow Semi Condensed', 'IBM Plex Sans', 'Arial Narrow', sans-serif;
   --r: 8px;
+  --drawing-symbol: #284eaa; --drawing-line: #ab3039; --drawing-earth: #268249;
+  --drawing-grid: #dce4f1; --drawing-grid-major: #cbd7e8;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -20,6 +22,8 @@
     --ok: #4fd17a; --ok-soft: #173a24; --bad: #ff6b62; --bad-soft: #43201e; --warn: #f0b24a;
     --hover: rgba(255, 255, 255, .08); --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .45);
     --lcd: #9fb07f; --lcd-ink: #141c0a; color-scheme: dark;
+    --drawing-symbol: #91b4ff; --drawing-line: #ff8383; --drawing-earth: #68d898;
+    --drawing-grid: #252d3c; --drawing-grid-major: #35435a;
   }
 }
 :root[data-theme="dark"] {
@@ -29,6 +33,8 @@
   --ok: #4fd17a; --ok-soft: #173a24; --bad: #ff6b62; --bad-soft: #43201e; --warn: #f0b24a;
   --hover: rgba(255, 255, 255, .08); --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .45);
   --lcd: #9fb07f; --lcd-ink: #141c0a; color-scheme: dark;
+  --drawing-symbol: #91b4ff; --drawing-line: #ff8383; --drawing-earth: #68d898;
+  --drawing-grid: #252d3c; --drawing-grid-major: #35435a;
 }
 
 * { box-sizing: border-box; }
@@ -397,6 +403,18 @@ textarea { resize: vertical; }
 [data-mode=edit] .gridbg { display: inline; }
 .frame rect.fr { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.4; }
 .frame line.fr { stroke: var(--ink); stroke-width: .8; }
+.sheet-grid, .tech-sheet { pointer-events: none; }
+.sheet-grid-minor, .sheet-grid-major { fill: none; stroke-width: .55; }
+.sheet-grid-minor { stroke: var(--drawing-grid); }
+.sheet-grid-major { stroke: var(--drawing-grid-major); }
+.tech-sheet .sheet-base { fill: var(--sheet); }
+.tech-sheet .sheet-frame { fill: none; stroke: var(--ink); stroke-width: 1.35; }
+.tech-sheet path:not(.sheet-grid-minor, .sheet-grid-major, .sheet-frame) { fill: none; stroke: var(--ink); stroke-width: .7; }
+.tech-sheet text { font: 600 10px var(--f-mono); fill: var(--muted); }
+.tech-sheet .sheet-caption { font: 9px var(--f-body); }
+.tech-sheet .sheet-project { fill: var(--ink); }
+.board .part:not(.flow, .tripped, .blown, .pressed, .latched) .s:not(.term) { stroke: var(--drawing-symbol); }
+.board .labels .tag:not(.sup) { fill: var(--drawing-symbol); }
 .colno { font: 600 10px var(--f-mono); fill: var(--muted); }
 .tbk { font: 9px var(--f-body); fill: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .tbv { font: 600 11.5px var(--f-mono); fill: var(--ink); }
@@ -412,7 +430,7 @@ textarea { resize: vertical; }
 .pwpage { width: 100%; height: 100%; cursor: default; }
 .pwpage .pl { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
 .pwpage .pe-under { fill: none; stroke: transparent; stroke-width: 1.6; }
-.pwpage .s { stroke: var(--ink); stroke-width: 1.6; fill: none; stroke-linecap: round; }
+.pwpage .s { stroke: var(--drawing-symbol); stroke-width: 1.6; fill: none; stroke-linecap: round; }
 .pwpage .num { font: 8.5px var(--f-mono); fill: var(--muted); }
 .pwpage .tag { font: 600 11px var(--f-mono); fill: var(--ink); }
 .pwpage .sub { font: 9.5px var(--f-mono); fill: var(--muted); }
@@ -893,6 +911,7 @@ h2, h3, h4 { font-weight: 800; letter-spacing: 0; }
 /* Pano bağlantı uçları */
 .pano .fer { fill: #fff; stroke: #52606e; }
 .pano .fert { font-size: 9px; font-weight: 750; }
+.pano .cw.hl .pano-ferrule .fer { fill: #fff0aa; stroke: #846412; }
 .pano .port-hit { fill: transparent; cursor: pointer; }
 .pano .port-dot { fill: #e7f3ff; stroke: #34465a; stroke-width: 1; pointer-events: none; }
 .pano .port-ring { fill: none; stroke: #fff2a5; stroke-width: 2.5; opacity: 0; pointer-events: none; }
@@ -926,6 +945,7 @@ h2, h3, h4 { font-weight: 800; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) { .pano .ct-carrier { transition: none; } }
 
 .pano .photo-breaker-on, .pano .photo-contactor-on, .pano .photo-thermal-trip { display: none; }
+.pano .photo-breaker-on { pointer-events: none; }
 .pano .dev.on .photo-breaker-on, .pano .dev.on .photo-contactor-on, .pano .dev.on .photo-thermal-trip { display: inline; }
 .pano .face-switch-hit { fill: transparent; }
 .pano .main-duct-lid { fill: url(#pano-duct-lid); }

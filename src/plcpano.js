@@ -76,7 +76,7 @@
     const field = [];
     ins.forEach(o => {
       const sn = o.kind === 'sens'; const name = sn ? 'B' + (++bN) : 'S' + (++sN); const nc = o.kind === 'NC';
-      field.push({ key: name, name, tag: '-' + name, label: o.label, idx: o.i, sw: o.kind === 'sw', ls: sn, kind: sn ? 'prox' : undefined, nc,
+      field.push({ key: name, name, tag: '-' + name, label: o.label, idx: o.i, sw: o.kind === 'sw', ls: sn, kind: sn ? 'prox' : undefined, nc, newBody: !sn && o.kind !== 'sw',
         blocks: [{ t: sn ? 'ls' : nc ? 'btnNC' : 'btnNO', a: nc ? '11' : '13', b: nc ? '12' : '14', na: '9', nb: String(10 + o.i) }] });
     });
     lamps.forEach(o => {

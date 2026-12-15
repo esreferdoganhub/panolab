@@ -284,7 +284,8 @@
 
   function diagram(s, E) {
     const cols = E.multi ? [85, 255] : [170];
-    let o = '';
+    const sheet = root.PL.Norm.diagramSheet(340, 644, 'ges', E.multi ? 'Çift MPPT çatı sistemi' : 'Tek dizi çatı sistemi', 'GES tek hat şeması');
+    let o = sheet.bg;
     cols.forEach((cx, i) => { o += colSVG(i, cx, E, s); });
     // evirici
     const k = E.state.kind;
@@ -310,7 +311,7 @@
     o += svgT(200, 606, 'ŞEBEKE 230 V', 'ges-t ges-b');
     o += svgT(200, 624, s.grid ? 'VAR' : 'YOK', s.grid ? 'ges-ok' : 'ges-bad');
     o += hit(145, 466 - 22, 190, 40, 'q2', 'AC otomatı aç/kapat') + hit(140, 590, 200, 46, 'grid', 'Şebekeyi var/yok yap');
-    return '<svg viewBox="0 0 340 644" role="img" aria-label="Çatı GES şeması" class="ges-svg">' + o + '</svg>';
+    return `<svg viewBox="${sheet.viewBox}" role="img" aria-label="Çatı GES şeması" class="ges-svg">${o}</svg>`;
   }
 
   /* ================= YARDIMCI ARAYÜZ ================= */

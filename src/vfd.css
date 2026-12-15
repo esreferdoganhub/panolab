@@ -27,6 +27,8 @@
 .vfd-svgin { min-width: 560px; }
 .vfd-svg { width: 100%; height: auto; display: block; -webkit-user-select: none; user-select: none; }
 .vfd-svg text { fill: var(--ink); font: 600 13px var(--f-mono); }
+.vfd-svg .tech-sheet text { font-size: 10px; fill: var(--muted); }
+.vfd-svg .tech-sheet .sheet-project { fill: var(--ink); }
 .vfd-svg text.vfd-m { fill: var(--muted); font-weight: 500; }
 .vfd-svg text.vfd-b { font-size: 15px; font-weight: 700; }
 .vfd-svg text.vfd-lt { fill: var(--lcd-ink); font: 600 13px var(--f-mono); }
@@ -38,7 +40,7 @@
 .vfd-svg .vfd-w.vfd-bad { stroke: var(--bad); }
 .vfd-svg .vfd-pe { stroke: var(--ok); stroke-dasharray: 8 4; }
 .vfd-svg .vfd-w.vfd-sig.on { stroke: var(--neu); }
-.vfd-svg .vfd-s { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.vfd-svg .vfd-s { fill: none; stroke: var(--drawing-symbol); stroke-width: 2.2; stroke-linecap: round; }
 .vfd-svg .vfd-s.dash { stroke-dasharray: 3 3; stroke-width: 1.5; }
 .vfd-svg .vfd-s.thin { stroke-width: 1.5; }
 .vfd-svg .vfd-box { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
@@ -46,10 +48,10 @@
 .vfd-svg .vfd-blk { fill: var(--sheet); stroke: var(--muted); stroke-width: 1.6; }
 .vfd-svg .vfd-blk.on { stroke: var(--flow); fill: var(--flow-soft); }
 .vfd-svg .vfd-lcd { fill: var(--lcd); stroke: var(--ink); stroke-width: 2; }
-.vfd-svg .vfd-term { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.vfd-svg .vfd-term { fill: var(--sheet); stroke: var(--drawing-symbol); stroke-width: 2; }
 .vfd-svg .vfd-term.pe { stroke: var(--ok); }
 .vfd-svg .vfd-dot { fill: var(--ink); }
-.vfd-svg .vfd-bl { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.vfd-svg .vfd-bl { stroke: var(--drawing-symbol); stroke-width: 3; stroke-linecap: round; }
 .vfd-svg .vfd-hit { fill: transparent; stroke: none; }
 .vfd-svg [data-act] { cursor: pointer; }
 .vfd-svg [data-act]:hover .vfd-hit { fill: var(--hover); }

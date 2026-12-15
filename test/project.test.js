@@ -803,6 +803,15 @@ test('PLC Şema, Görsel ve Ladder çıktıları bütün hazır programlarda olu
         const result = PL.PlcView[key](view);
         assert.doesNotMatch(result.el.innerHTML, /(?:NaN|undefined|Infinity)/, p.id + ' ' + key);
         assert.match(result.el.innerHTML, /230 V AC/);
+        assert.match(result.el.innerHTML, /class="tech-sheet"/);
+        assert.match(result.el.innerHTML, /data-act="fuse:F2"/);
+        if (key === 'visual') {
+          assert.match(result.el.innerHTML, /href="#ref-plc"/);
+          const { wdata } = result.geo;
+          const signalCount = p.inputs.filter(i => i.label).length + p.outputs.filter(o => o.label).length;
+          assert.equal(wdata.filter(w => w.attrs.startsWith('data-w=')).length, signalCount);
+          assert.equal((result.el.innerHTML.match(/class="pv-wire-hit"/g) || []).length, signalCount);
+        }
         if (p.outputs.some(o => o.label && o.kind === 'solenoid')) {
           assert.match(result.el.innerHTML, /-Y1/);
         }

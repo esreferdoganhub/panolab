@@ -236,6 +236,36 @@
 .pv-visual .pvpey{fill:none;stroke:#f1cf1b;stroke-width:3.2;stroke-dasharray:6 6;stroke-linecap:butt}
 .pv-visual .pvsc{fill:url(#g-screw)}
 .pv-schema .sw.ac{stroke:var(--ink)}.pv-schema .sarrow{fill:var(--ink)}
+.pv-schema :is(.sw, .blade, .act, .sensb, .sterm, .lampc, .lampx, .coil, .splc) { stroke: var(--drawing-symbol); }
+.pv-schema .splc { fill: var(--sheet); fill-opacity: .64; }
+.pv-schema .sensb { stroke-dasharray: none; }
+.pv-schema .st.tag { fill: var(--drawing-symbol); }
+.pv-schema .sw:is(.p24, .signal) { stroke: var(--drawing-line); }
+.pv-schema .sw.p0 { stroke: var(--neu); }
+.pv-schema .sw.earth { stroke: var(--drawing-earth); stroke-dasharray: 5 4; }
+.pv-schema .pwr { cursor: pointer; }
+.pv-schema .pwr .hit { fill: transparent; }
+.pv-schema .pwr .bc, .pv-schema .pwr.on .bo { display: none; }
+.pv-schema .pwr.on .bc { display: inline; }
+.pv-schema :is(.sd, .sarrow, .st.tag).p24 { fill: var(--drawing-line); }
+.pv-schema :is(.sd, .sarrow, .st.tag).p0 { fill: var(--neu); }
+.pv-schema :is(.sarrow, .st.tag).earth { fill: var(--drawing-earth); }
+.pv-schema .terminal-no { font: 600 9px var(--f-mono); fill: var(--muted); }
+.pv-visual .pv-wiring { pointer-events: none; }
+.pv-visual .pvc { stroke-width: 2.6; stroke-linejoin: miter; }
+.pv-visual .pe .pvc { stroke-dasharray: 6 4; }
+.pv-visual .pv-wire-hit { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; cursor: pointer; }
+.pv-visual .pvw.hl .pvc { stroke: #a97011 !important; stroke-width: 4.5; }
+.pv-visual .pvtag { fill: var(--drawing-symbol); font-size: 12px; paint-order: stroke; stroke: var(--sheet); stroke-width: 2.5; stroke-linejoin: round; }
+.pv-visual .pvtag.s { fill: var(--ink); }
+.pv-visual .sensor > .pano { padding: 0; }
+.pv-visual .pvz2 { fill: var(--ink); }
+.pv-visual .button-photo .pvhead { fill: transparent; stroke: none; }
+.pv-visual .button-photo { --head-hue: 0deg; --head-bright: 1; }
+.pv-visual .button-photo.stop { --head-hue: -140deg; }
+.pv-visual .button-photo.down { --head-bright: .72; }
+.pv-visual .button-photo .device-art { filter: hue-rotate(var(--head-hue)) brightness(var(--head-bright)); }
+.pv-visual .pv-pin-number { fill: #111c28; }
 
 
 /* PLC çizim sekmeleri */

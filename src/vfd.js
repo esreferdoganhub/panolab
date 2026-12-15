@@ -435,7 +435,8 @@
 
   function svgFor(sc) {
     const o = [];
-    o.push('<svg class="vfd-svg" viewBox="0 0 640 612" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Frekans sürücüsü bağlantı şeması">');
+    const sheet = root.PL.Norm.diagramSheet(640, 612, 'vfd', sc.title, 'Sürücü bağlantısı');
+    o.push(`<svg class="vfd-svg" viewBox="${sheet.viewBox}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Frekans sürücüsü bağlantı şeması">${sheet.bg}`);
     /* besleme + otomat */
     o.push(T(200, 26, '3~ 400 V 50 Hz şebeke', 'vfd-m'));
     [0, 1, 2].forEach(i => {
@@ -446,9 +447,10 @@
     });
     o.push('<g class="vfd-q" data-act="q" role="button" tabindex="0" aria-label="Q1 otomat sigorta, 3 kutuplu. Aç veya kapat.">');
     o.push('<rect class="vfd-box" x="50" y="80" width="124" height="60" rx="6"/>');
-    [70, 110, 150].forEach(x => {
+    [70, 110, 150].forEach((x, i) => {
       o.push(`<circle class="vfd-dot" cx="${x}" cy="92" r="3.5"/><circle class="vfd-dot" cx="${x}" cy="128" r="3.5"/>`);
       o.push(`<line class="vfd-bl cl" x1="${x}" y1="128" x2="${x}" y2="95"/><line class="vfd-bl op" x1="${x}" y1="128" x2="${x + 15}" y2="100"/>`);
+      o.push(T(x + 6, 90, String(2 * i + 1), 'vfd-m') + T(x + 6, 137, String(2 * i + 2), 'vfd-m'));
     });
     o.push('<rect class="vfd-hit" x="40" y="72" width="180" height="76"/><rect class="vfd-lever" x="182" y="88" width="24" height="44" rx="4"/><rect class="vfd-knob" x="186" y="92" width="16" height="18" rx="3"/>');
     o.push(T(214, 106, 'Q1', 'vfd-t vfd-b') + T(214, 124, '3P', 'vfd-m') + '</g>');

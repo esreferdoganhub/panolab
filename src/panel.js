@@ -178,7 +178,7 @@
     const text = terminal ? net + ' → ' + terminal : String(net || '');
     if (!text) return '';
     const w = 10 + text.length * 5.8;
-    return `<rect class="fer" x="${x - w / 2}" y="${y - 7.5}" width="${w}" height="15" rx="3"/><text class="fert" x="${x}" y="${y + 3.2}" text-anchor="middle">${e(text)}</text>`;
+    return `<g class="pano-ferrule"><title>${e(terminal ? 'Tel ' + net + ' · Uç ' + terminal : 'Tel ' + net)}</title><rect class="fer" x="${x - w / 2}" y="${y - 7.5}" width="${w}" height="15" rx="3"/><text class="fert" x="${x}" y="${y + 3.2}" text-anchor="middle">${e(text)}</text></g>`;
   }
   /* tel görünümü: 'real-live' (gerçek yol, canlı renk), 'real-std' (gerçek yol, standart renk), 'simple' (kısa saplar) */
   const wireMode = () => { let m = 'real-live'; try { m = localStorage.getItem('panolab.wire') || 'real-live'; } catch (_) { } return ['real-live', 'real-std', 'simple'].includes(m) ? m : 'real-live'; };
@@ -1260,6 +1260,6 @@ ${PALS.map(P => `<linearGradient id="g-mot-${P.id}" x1="0" y1="0" x2="0" y2="1">
     const vb = crop ? [8, 12, Math.min(r.W, r.plateR + 14) - 8, 640 - 12 + 6] : [0, 0, r.W, r.H];
     return `<svg class="pano pthumb${r.real ? ' real' : ''}" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><defs></defs>${r.svg}</svg>`;
   };
-  PL.panoInternal = { drawDevice, DEFS, housing, PALS, layout: termLayout, palOf, liveHex, render, renderModel, colorOf };
+  PL.panoInternal = { drawDevice, DEFS, housing, breakerBody, plcBody, proxFace, PALS, layout: termLayout, palOf, liveHex, render, renderModel, colorOf };
   PL.PanelView = PanelView; PL.panelModel = model; PL.componentPreview = componentPreview;
 })(window);
